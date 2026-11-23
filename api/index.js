@@ -1530,32 +1530,37 @@ async function handleRequest(req, res) {
         t.semester === semester &&
         t.tahunAjaran === tahunAjaran
       );
-      let penilaian = db.penilaian.filter(record =>
+      const academicPenilaian = db.penilaian.filter(record =>
         record.semester === semester && record.tahunAjaran === tahunAjaran
       );
-      if (bulan) {
-        penilaian = penilaian.filter(record => record.bulan === bulan);
-      } else {
-        const latestByTarget = new Map();
-        penilaian.forEach(record => {
+      const recordMonth = record => record.bulan || record.tanggal?.slice(0, 7) || '';
+      const latestByTarget = records => {
+        const latestRecords = new Map();
+        records.forEach(record => {
           const key = `${record.siswaId}|${record.targetId}`;
-          const current = latestByTarget.get(key);
-          const recordMonth = record.bulan || record.tanggal?.slice(0, 7) || '';
-          const currentMonth = current?.bulan || current?.tanggal?.slice(0, 7) || '';
+          const current = latestRecords.get(key);
+          const currentMonth = current ? recordMonth(current) : '';
           const recordUpdated = record.updatedAt || record.tanggal || '';
           const currentUpdated = current?.updatedAt || current?.tanggal || '';
-          if (!current || recordMonth > currentMonth || (recordMonth === currentMonth && recordUpdated > currentUpdated)) {
-            latestByTarget.set(key, record);
+          if (!current || recordMonth(record) > currentMonth || (recordMonth(record) === currentMonth && recordUpdated > currentUpdated)) {
+            latestRecords.set(key, record);
           }
         });
-        penilaian = [...latestByTarget.values()];
-      }
+        return [...latestRecords.values()];
+      };
+      const penilaian = latestByTarget(bulan
+        ? academicPenilaian.filter(record => recordMonth(record) <= bulan)
+        : academicPenilaian);
+      const penilaianSebelumnya = bulan
+        ? latestByTarget(academicPenilaian.filter(record => recordMonth(record) < bulan))
+        : [];
 
       return sendJSON(res, 200, {
         success: true,
         siswaList,
         targetList,
-        penilaian
+        penilaian,
+        penilaianSebelumnya
       });
     }
 

@@ -1237,7 +1237,8 @@
                 <canvas id="chart-capaian-santri"></canvas>
               </div>
               <div>
-                <h4 class="text-xs font-black uppercase text-slate-700 border-b border-slate-200 pb-2 mb-1">Daftar Materi Tuntas</h4>
+                <h4 class="text-xs font-black uppercase text-slate-700 border-b border-slate-200 pb-2 mb-1">Materi Tuntas Bulan Ini</h4>
+                <p class="text-[10px] text-slate-400 mb-1">Menampilkan materi yang baru tuntas pada bulan terpilih.</p>
                 <div id="eval-target-summary" class="h-56 overflow-y-auto overscroll-contain divide-y divide-slate-100 pr-1"></div>
               </div>
             </div>
@@ -4138,7 +4139,7 @@
               tbody.innerHTML = `<tr><td colspan="7" class="text-center p-6 text-slate-400">Belum ada target materi untuk kelas santri ini</td></tr>`;
               document.getElementById('eval-student-percentage').textContent = '0%';
               document.getElementById('eval-student-progress').textContent = '(0/0 Tuntas)';
-              this.renderCapaianVisualization([], []);
+              this.renderCapaianVisualization([], [], []);
               return;
             }
 
@@ -4178,18 +4179,21 @@
             const percent = targets.length > 0 ? Math.round((tuntasCount / targets.length) * 100) : 0;
             document.getElementById('eval-student-percentage').textContent = `${percent}%`;
             document.getElementById('eval-student-progress').textContent = `(${tuntasCount}/${targets.length} Tuntas)`;
-            this.renderCapaianVisualization(targets, penilaians);
+            const previousPenilaians = (res.penilaianSebelumnya || []).filter(p => p.siswaId === siswaId);
+            this.renderCapaianVisualization(targets, penilaians, previousPenilaians);
           }
         } catch (e) {
           this.showToast('Gagal memuat detail raport santri', 'error');
         }
       },
 
-      renderCapaianVisualization(targets, penilaians) {
+      renderCapaianVisualization(targets, penilaians, previousPenilaians = []) {
         const summary = document.getElementById('eval-target-summary');
         const canvas = document.getElementById('chart-capaian-santri');
         if (!summary || !canvas) return;
 
+        const selectedMonth = this.getEvaluationMonth();
+        const previousStatusByTarget = new Map(previousPenilaians.map(item => [item.targetId, item.status]));
         const targetData = targets.map(target => {
           const record = penilaians.find(item => item.targetId === target.id);
           const status = record?.status || 'Belum';
@@ -4198,14 +4202,19 @@
             ...target,
             status,
             percent,
-            catatan: record?.catatan || ''
+            catatan: record?.catatan || '',
+            bulan: record?.bulan || record?.tanggal?.slice(0, 7) || ''
           };
         });
 
         const total = targets.length;
         const complete = targetData.filter(item => item.status === 'Tuntas').length;
+        const newlyCompletedItems = targetData.filter(item =>
+          item.status === 'Tuntas' &&
+          item.bulan === selectedMonth &&
+          previousStatusByTarget.get(item.id) !== 'Tuntas'
+        );
         const period = this.getAcademicParams();
-        const selectedMonth = this.getEvaluationMonth();
         const monthName = new Date(`${selectedMonth}-01T00:00:00`).toLocaleDateString('id-ID', { month: 'long', year: 'numeric' });
         const semesterName = period.semester === '2' ? 'Semester Genap' : 'Semester Ganjil';
         const periodLabel = `${monthName} | ${semesterName} | Tahun Ajaran ${period.tahunAjaran}`;
@@ -4246,7 +4255,7 @@
         belumTuntasBody.innerHTML = belumTuntasItems.length
           ? belumTuntasItems.map((item, index) => printRow(item, index, true) + (item.catatan ? `<tr><td></td><td colspan="3">Catatan: ${item.catatan}</td></tr>` : '')).join('')
           : '<tr><td colspan="4">Semua target materi sudah tuntas.</td></tr>';
-        summary.innerHTML = tuntasItems.length ? tuntasItems.map(item => `
+        summary.innerHTML = newlyCompletedItems.length ? newlyCompletedItems.map(item => `
           <div class="flex items-center gap-2.5 py-2">
             <span class="w-5 h-5 rounded bg-emerald-600 text-white flex items-center justify-center shrink-0"><i class="fa-solid fa-check text-[10px]"></i></span>
             <div class="min-w-0 flex-1">
@@ -4254,7 +4263,7 @@
               <span class="block text-[10px] font-semibold uppercase text-slate-400">${item.kategori}</span>
             </div>
           </div>
-        `).join('') : '<p class="py-5 text-center text-xs text-slate-400">Belum ada materi yang tuntas.</p>';
+        `).join('') : '<p class="py-5 text-center text-xs text-slate-400">Belum ada materi yang dituntaskan pada bulan ini.</p>';
 
         if (this.charts.capaian) this.charts.capaian.destroy();
         const statusCounts = [

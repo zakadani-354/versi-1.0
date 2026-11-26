@@ -567,13 +567,13 @@ function parseRequestBody(req) {
 }
 
 // Helper kirim JSON
-function sendJSON(res, statusCode, data) {
-  res.writeHead(statusCode, {
+function sendJSON(res, statusCode, data, headers = {}) {
+  res.writeHead(statusCode, Object.assign({
     'Content-Type': 'application/json; charset=utf-8',
     'Access-Control-Allow-Origin': '*',
     'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE, OPTIONS',
     'Access-Control-Allow-Headers': 'Content-Type, Authorization'
-  });
+  }, headers));
   res.end(JSON.stringify(data));
 }
 
@@ -685,14 +685,14 @@ async function handleRequest(req, res) {
 
   // 3. Metadata Master (Kelas, Kelompok, Kategori)
   if (method === 'GET' && pathname === '/api/meta') {
-    const db = await loadDatabaseOrReply(res);
-    if (!db) return;
     return sendJSON(res, 200, {
       success: true,
-      appName: db.appName || 'TPQ BAITUSSALAM HUDA MANSURIN',
-      kelasList: db.kelasList || MASTER_KELAS,
-      kelompokList: db.kelompokList || MASTER_KELOMPOK,
-      kategoriList: db.kategoriList || MASTER_KATEGORI
+      appName: 'TPQ BAITUSSALAM HUDA MANSURIN',
+      kelasList: MASTER_KELAS,
+      kelompokList: MASTER_KELOMPOK,
+      kategoriList: MASTER_KATEGORI
+    }, {
+      'Cache-Control': 'public, max-age=300, s-maxage=3600, stale-while-revalidate=86400'
     });
   }
 

@@ -5,37 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>TPQ Baitussalam Huda Mansurin - Sistem Pengelolaan</title>
   <link rel="preload" as="image" href="/logo.png" fetchpriority="high">
-  
-  <!-- Tailwind CSS CDN -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          colors: {
-            brand: {
-              50: '#ecfdf5',
-              100: '#d1fae5',
-              200: '#a7f3d0',
-              500: '#10b981',
-              600: '#059669',
-              700: '#047857',
-              800: '#065f46',
-              900: '#064e3b',
-            },
-            gold: {
-              400: '#fbbf24',
-              500: '#f59e0b',
-              600: '#d97706',
-            }
-          }
-        }
-      }
-    }
-  </script>
+  <link rel="stylesheet" href="/tailwind.css">
 
   <!-- Font Awesome 6 Icons -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" media="print" onload="this.media='all'">
+  <noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"></noscript>
 
   <!-- Google Fonts: Plus Jakarta Sans & Amiri (Arabesque vibe) -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -442,7 +416,7 @@
       <!-- Header Logo & Judul -->
       <div class="text-center relative z-10 mb-6">
         <div class="inline-flex p-2 rounded-2xl bg-emerald-50 border border-emerald-100 shadow-md mb-3">
-          <img src="/logo.png" alt="Logo TPQ" width="500" height="500" loading="eager" fetchpriority="high" decoding="async" class="w-20 h-20 sm:w-24 sm:h-24 object-contain transition-transform hover:scale-105 duration-300" onerror="this.src='https://ui-avatars.com/api/?name=TPQ+Baitussalam&background=059669&color=fff&size=128'">
+          <img src="/logo.png" alt="Logo TPQ" width="256" height="256" loading="eager" fetchpriority="high" decoding="async" class="w-20 h-20 sm:w-24 sm:h-24 object-contain transition-transform hover:scale-105 duration-300" onerror="this.src='https://ui-avatars.com/api/?name=TPQ+Baitussalam&background=059669&color=fff&size=128'">
         </div>
         <h1 class="text-xl sm:text-2xl font-extrabold text-slate-800 tracking-tight leading-snug">
           TPQ BAITUSSALAM<br>
@@ -499,7 +473,7 @@
         
         <!-- Logo & Identitas Singkat -->
         <div class="flex items-center gap-3">
-          <img src="/logo.png" alt="Logo TPQ" width="500" height="500" loading="lazy" decoding="async" class="w-10 h-10 object-contain rounded-xl p-1 bg-emerald-50 border border-emerald-100" onerror="this.src='https://ui-avatars.com/api/?name=TPQ&background=059669&color=fff&size=64'">
+          <img src="/logo.png" alt="Logo TPQ" width="256" height="256" loading="lazy" decoding="async" class="w-10 h-10 object-contain rounded-xl p-1 bg-emerald-50 border border-emerald-100" onerror="this.src='https://ui-avatars.com/api/?name=TPQ&background=059669&color=fff&size=64'">
           <div>
             <span class="font-extrabold text-slate-800 text-sm sm:text-base leading-none block">TPQ BAITUSSALAM</span>
             <span class="text-xs text-brand-600 font-semibold tracking-wide block">HUDA MANSURIN</span>
@@ -545,7 +519,7 @@
     <!-- Header Dokumen Resmi Cetak (Khusus saat print / simpan PDF) -->
     <div class="print-only p-4 mb-4 border-b-2 border-slate-800">
       <div class="flex items-center gap-4">
-        <img src="/logo.png" alt="Logo TPQ" width="500" height="500" decoding="async" class="w-20 h-20 object-contain" onerror="this.style.display='none'">
+        <img src="/logo.png" alt="Logo TPQ" width="256" height="256" decoding="async" class="w-20 h-20 object-contain" onerror="this.style.display='none'">
         <div>
           <h2 class="text-xl font-black uppercase tracking-tight text-slate-900">YAYASAN BAITUSSALAM HUDA MANSURIN</h2>
           <h3 class="text-base font-bold text-slate-700">TEMPAT PEMBELAJARAN AL-QUR'AN (TPQ)</h3>
@@ -2155,7 +2129,8 @@
 
       // Inisialisasi Aplikasi
       async init() {
-        await this.loadMeta();
+        this.populateSelectOptions();
+        this.loadMeta();
         if (this.token) {
           const valid = await this.verifyUser();
           if (valid) {
@@ -2249,6 +2224,7 @@
             this.populateSelectOptions();
           }
         } catch (e) {
+          console.error('Gagal memuat metadata; menggunakan konfigurasi default.', e);
           this.populateSelectOptions();
         }
       },

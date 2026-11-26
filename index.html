@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>TPQ Baitussalam Huda Mansurin - Sistem Pengelolaan</title>
+  <link rel="preload" as="image" href="/logo.png" fetchpriority="high">
   
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -34,21 +35,12 @@
   </script>
 
   <!-- Font Awesome 6 Icons -->
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" media="print" onload="this.media='all'">
 
   <!-- Google Fonts: Plus Jakarta Sans & Amiri (Arabesque vibe) -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-
-  <!-- Chart.js CDN -->
-  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
-
-  <!-- SheetJS (XLSX) CDN -->
-  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
-
-  <!-- Capture visualisasi menjadi gambar -->
-  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 
   <style>
     body {
@@ -450,7 +442,7 @@
       <!-- Header Logo & Judul -->
       <div class="text-center relative z-10 mb-6">
         <div class="inline-flex p-2 rounded-2xl bg-emerald-50 border border-emerald-100 shadow-md mb-3">
-          <img src="/logo.png" alt="Logo TPQ" class="w-20 h-20 sm:w-24 sm:h-24 object-contain transition-transform hover:scale-105 duration-300" onerror="this.src='https://ui-avatars.com/api/?name=TPQ+Baitussalam&background=059669&color=fff&size=128'">
+          <img src="/logo.png" alt="Logo TPQ" width="500" height="500" loading="eager" fetchpriority="high" decoding="async" class="w-20 h-20 sm:w-24 sm:h-24 object-contain transition-transform hover:scale-105 duration-300" onerror="this.src='https://ui-avatars.com/api/?name=TPQ+Baitussalam&background=059669&color=fff&size=128'">
         </div>
         <h1 class="text-xl sm:text-2xl font-extrabold text-slate-800 tracking-tight leading-snug">
           TPQ BAITUSSALAM<br>
@@ -507,7 +499,7 @@
         
         <!-- Logo & Identitas Singkat -->
         <div class="flex items-center gap-3">
-          <img src="/logo.png" alt="Logo TPQ" class="w-10 h-10 object-contain rounded-xl p-1 bg-emerald-50 border border-emerald-100" onerror="this.src='https://ui-avatars.com/api/?name=TPQ&background=059669&color=fff&size=64'">
+          <img src="/logo.png" alt="Logo TPQ" width="500" height="500" loading="lazy" decoding="async" class="w-10 h-10 object-contain rounded-xl p-1 bg-emerald-50 border border-emerald-100" onerror="this.src='https://ui-avatars.com/api/?name=TPQ&background=059669&color=fff&size=64'">
           <div>
             <span class="font-extrabold text-slate-800 text-sm sm:text-base leading-none block">TPQ BAITUSSALAM</span>
             <span class="text-xs text-brand-600 font-semibold tracking-wide block">HUDA MANSURIN</span>
@@ -553,7 +545,7 @@
     <!-- Header Dokumen Resmi Cetak (Khusus saat print / simpan PDF) -->
     <div class="print-only p-4 mb-4 border-b-2 border-slate-800">
       <div class="flex items-center gap-4">
-        <img src="/logo.png" alt="Logo TPQ" class="w-20 h-20 object-contain" onerror="this.style.display='none'">
+        <img src="/logo.png" alt="Logo TPQ" width="500" height="500" decoding="async" class="w-20 h-20 object-contain" onerror="this.style.display='none'">
         <div>
           <h2 class="text-xl font-black uppercase tracking-tight text-slate-900">YAYASAN BAITUSSALAM HUDA MANSURIN</h2>
           <h3 class="text-base font-bold text-slate-700">TEMPAT PEMBELAJARAN AL-QUR'AN (TPQ)</h3>
@@ -2071,6 +2063,43 @@
     ];
 
     const app = {
+      loadLibrary(name) {
+        const libraries = {
+          chart: { src: 'https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js', globalName: 'Chart' },
+          xlsx: { src: 'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js', globalName: 'XLSX' },
+          html2canvas: { src: 'https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js', globalName: 'html2canvas' }
+        };
+        const library = libraries[name];
+        if (!library) return Promise.reject(new Error(`Library tidak dikenal: ${name}`));
+        if (window[library.globalName]) return Promise.resolve(window[library.globalName]);
+
+        this.libraryPromises = this.libraryPromises || {};
+        if (!this.libraryPromises[name]) {
+          this.libraryPromises[name] = new Promise((resolve, reject) => {
+            const script = document.createElement('script');
+            script.src = library.src;
+            script.async = true;
+            script.onload = () => {
+              const loadedLibrary = window[library.globalName];
+              if (!loadedLibrary) {
+                delete this.libraryPromises[name];
+                script.remove();
+                reject(new Error(`Library ${name} gagal dimuat`));
+                return;
+              }
+              resolve(loadedLibrary);
+            };
+            script.onerror = () => {
+              delete this.libraryPromises[name];
+              script.remove();
+              reject(new Error(`Gagal mengunduh library ${name}`));
+            };
+            document.head.appendChild(script);
+          });
+        }
+        return this.libraryPromises[name];
+      },
+
       // State
       token: localStorage.getItem('tpq_token') || '',
       currentUser: null,
@@ -2550,23 +2579,22 @@
         try {
           const res = await this.api(`/api/dashboard?bulan=${bulan}&tahun=${tahun}&kelas=${kelas}&kelompok=${kelompok}`);
           if (res.success) {
+            await this.loadLibrary('chart');
             this.dashboardData = res;
             this.renderDashboard();
           }
         } catch (e) {
-          this.showToast('Gagal memuat data dashboard', 'error');
+          this.showToast(e.message || 'Gagal memuat data dashboard', 'error');
         }
       },
 
       
-            async shareDashboardVisualization() {
+      async shareDashboardVisualization() {
         const dashboard = document.getElementById('tab-dashboard');
-        if (!dashboard || typeof html2canvas !== 'function') {
-          this.showToast('Fitur gambar belum siap, silakan muat ulang halaman', 'error');
-          return;
-        }
+        if (!dashboard) return;
 
         try {
+          await this.loadLibrary('html2canvas');
           await new Promise(resolve => setTimeout(resolve, 300));
           const canvas = await html2canvas(dashboard, {
             backgroundColor: '#f8fafc',
@@ -3323,11 +3351,6 @@
           monthInput?.reportValidity();
           return;
         }
-        if (typeof XLSX === 'undefined') {
-          this.showToast('Library Excel belum tersedia', 'error');
-          return;
-        }
-
         const [year, month] = monthValue.split('-');
         const kelas = document.getElementById('presensi-filter-kelas')?.value || 'ALL';
         const kelompok = document.getElementById('presensi-filter-kelompok')?.value || 'ALL';
@@ -3335,6 +3358,7 @@
         this.presensiExportMonth = monthValue;
 
         try {
+          await this.loadLibrary('xlsx');
           const [studentResponse, attendanceResponse] = await Promise.all([
             this.api(`/api/siswa?${query}`),
             this.api(`/api/presensi?${query}&bulan=${month}&tahun=${year}`)
@@ -3654,7 +3678,13 @@
         this.openModal('modal-import-siswa');
       },
 
-      downloadTemplateSiswa() {
+      async downloadTemplateSiswa() {
+        try {
+          await this.loadLibrary('xlsx');
+        } catch (error) {
+          this.showToast(error.message || 'Gagal memuat library Excel', 'error');
+          return;
+        }
         const templateData = [
           { 'Nama Lengkap': 'Ahmad Bilal Al-Ghifari', 'TTL': 'Jakarta, 10-01-2020', 'Kelas': 'PAUD B', 'Kelompok': 'Baitu Taqwa', 'Jenis Kelamin (L/P)': 'L', 'No HP Wali': '081234567890' },
           { 'Nama Lengkap': 'Fatimah Az-Zahra', 'TTL': 'Bekasi, 15-05-2019', 'Kelas': 'KELAS 1', 'Kelompok': 'Al Huda', 'Jenis Kelamin (L/P)': 'P', 'No HP Wali': '081298765432' }
@@ -3665,9 +3695,16 @@
         XLSX.writeFile(wb, 'Template_Data_Siswa_TPQ.xlsx');
       },
 
-      handleFileImportSiswa(e) {
+      async handleFileImportSiswa(e) {
         const file = e.target.files[0];
         if (!file) return;
+
+        try {
+          await this.loadLibrary('xlsx');
+        } catch (error) {
+          this.showToast(error.message || 'Gagal memuat library Excel', 'error');
+          return;
+        }
 
         const reader = new FileReader();
         reader.onload = (evt) => {
@@ -3975,7 +4012,13 @@
         this.openModal('modal-import-target');
       },
 
-      downloadTemplateTarget() {
+      async downloadTemplateTarget() {
+        try {
+          await this.loadLibrary('xlsx');
+        } catch (error) {
+          this.showToast(error.message || 'Gagal memuat library Excel', 'error');
+          return;
+        }
         const templateData = [
           { 'Kelas': 'PAUD A', 'Kategori': 'Bacaan/Tilawah', 'Judul Target': 'Mengenal Huruf Hijaiyah Alif - Ya', 'Uraian': 'Pengenalan visual dan makhraj huruf' },
           { 'Kelas': 'KELAS 1', 'Kategori': 'Ilmu Tajwid', 'Judul Target': 'Hukum Nun Mati: Idzhar Halqi', 'Uraian': 'Hafal 6 huruf idzhar halqi dan contoh bacaan' }
@@ -3986,9 +4029,16 @@
         XLSX.writeFile(wb, 'Template_Target_Materi_TPQ.xlsx');
       },
 
-      handleFileImportTarget(e) {
+      async handleFileImportTarget(e) {
         const file = e.target.files[0];
         if (!file) return;
+
+        try {
+          await this.loadLibrary('xlsx');
+        } catch (error) {
+          this.showToast(error.message || 'Gagal memuat library Excel', 'error');
+          return;
+        }
 
         const reader = new FileReader();
         reader.onload = (evt) => {
@@ -4119,6 +4169,7 @@
                 targetList: (studentData.targetList || []).filter(target => target.kelas === student.kelas)
               }
             : await this.api(`/api/penilaian?siswaId=${encodeURIComponent(siswaId)}&semester=${this.getAcademicParams().semester}&tahunAjaran=${encodeURIComponent(this.getAcademicParams().tahunAjaran)}&bulan=${encodeURIComponent(this.getEvaluationMonth())}`);
+          await this.loadLibrary('chart');
           if (loadVersion !== this.evaluationStudentLoadVersion || this.currentEvaluationDataKey !== dataKey || document.getElementById('eval-select-siswa').value !== siswaId) return;
           if (res.success) {
             const siswa = res.siswaList && res.siswaList[0];
@@ -4385,12 +4436,10 @@
         const period = document.getElementById('eval-visualization-period')?.textContent || '';
         const text = `Laporan pencapaian ${name}\n${period}\nTotal ketuntasan: ${percentage}`;
         const printContent = document.getElementById('capaian-print-content');
-        if (!printContent || typeof html2canvas !== 'function') {
-          this.showToast('Fitur gambar belum siap, silakan muat ulang halaman', 'error');
-          return;
-        }
+        if (!printContent) return;
 
         try {
+          await this.loadLibrary('html2canvas');
           printContent.classList.add('capaian-share-capture');
           if (this.charts.capaianPrint) {
             this.charts.capaianPrint.resize(210, 170);

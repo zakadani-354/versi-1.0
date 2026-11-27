@@ -81,6 +81,9 @@
       body.printing-rapor #rapor-print-akhlaq-adab {
         display: block !important;
       }
+      body.printing-rapor #rapor-print-olahraga-seni {
+        display: block !important;
+      }
       body.printing-rapor .rapor-screen-table,
       body.printing-rapor #rapor-print-header,
       body.printing-rapor #rapor-print-capaian,
@@ -1325,6 +1328,19 @@
                 <tbody id="formal-akhlaq-adab-body"></tbody>
               </table>
             </div>
+            <div id="rapor-print-olahraga-seni" class="hidden mt-4">
+              <h3 class="text-base font-bold uppercase mb-2">III. BIDANG OLAHRAGA DAN SENI</h3>
+              <table class="rapor-formal-table">
+                <thead>
+                  <tr>
+                    <th>SUBJEK</th>
+                    <th>NILAI</th>
+                    <th>DESKRIPSI</th>
+                  </tr>
+                </thead>
+                <tbody id="formal-olahraga-seni-body"></tbody>
+              </table>
+            </div>
             <div class="grid grid-cols-2 gap-8 mt-3 text-sm" style="font-family: Georgia, 'Times New Roman', serif;">
               <div>
                 <strong>PREDIKAT NILAI :</strong><br>
@@ -1406,6 +1422,25 @@
                   </tr>
                 </thead>
                 <tbody id="rapor-adab-input-body" class="divide-y divide-slate-100 text-slate-700"></tbody>
+              </table>
+            </div>
+          </div>
+          <div class="rapor-screen-table bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden card-print">
+            <div class="p-4 border-b border-slate-100">
+              <h3 class="text-sm font-black uppercase text-slate-800">III. Bidang Olahraga dan Seni</h3>
+              <p class="text-xs text-slate-500 mt-1">Pilih predikat A, B, C, atau D untuk setiap subjek.</p>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                <thead>
+                  <tr class="bg-slate-50 text-slate-600 font-bold border-b border-slate-200">
+                    <th class="p-3 text-center w-12">No</th>
+                    <th class="p-3">Subjek</th>
+                    <th class="p-3 text-center">Nilai</th>
+                    <th class="p-3">Deskripsi Predikat</th>
+                  </tr>
+                </thead>
+                <tbody id="rapor-olahraga-seni-input-body" class="divide-y divide-slate-100 text-slate-700"></tbody>
               </table>
             </div>
           </div>
@@ -2035,6 +2070,13 @@
         }
       }
     ];
+    const OLAHRAGA_SENI_ITEMS = ['ASAD', 'FORSGI'];
+    const OLAHRAGA_SENI_GRADE_DESCRIPTIONS = {
+      A: 'Sangat Baik',
+      B: 'Baik',
+      C: 'Cukup',
+      D: 'Kurang'
+    };
 
     const app = {
       loadLibrary(name) {
@@ -4530,6 +4572,7 @@
             document.getElementById('rapor-student-meta').textContent = 'Silakan pilih kelas lain';
             document.getElementById('rapor-table-body').innerHTML = '<tr><td colspan="8" class="text-center p-6 text-slate-400">Tidak ada nilai rapor untuk kelas ini</td></tr>';
             document.getElementById('rapor-adab-input-body').replaceChildren();
+            document.getElementById('rapor-olahraga-seni-input-body').replaceChildren();
             ['rapor-avg-uh1', 'rapor-avg-pts', 'rapor-avg-uh2', 'rapor-avg-pas', 'rapor-avg-total'].forEach(id => {
               document.getElementById(id).textContent = '0';
             });
@@ -4576,6 +4619,7 @@
           });
           
           this.renderAkhlaqAdabInput(res.nilaiAkhlaqAdab || {});
+          this.renderOlahragaSeniInput(res.nilaiOlahragaSeni || {});
           this.updateRaporPeriod();
 
           // Hitung rata-rata kolom
@@ -4633,6 +4677,35 @@
         });
       },
 
+      renderOlahragaSeniInput(values) {
+        const tbody = document.getElementById('rapor-olahraga-seni-input-body');
+        if (!tbody) return;
+        tbody.innerHTML = '';
+
+        OLAHRAGA_SENI_ITEMS.forEach((subject, index) => {
+          const grade = values[subject] || '';
+          const description = OLAHRAGA_SENI_GRADE_DESCRIPTIONS[grade] || '-';
+          tbody.innerHTML += `
+            <tr>
+              <td class="p-3 text-center">${index + 1}</td>
+              <td class="p-3 font-bold">${subject}</td>
+              <td class="p-3 text-center">
+                <select id="rapor-olahraga-seni-${subject}" onchange="app.updateOlahragaSeniDescription('${subject}')" class="text-xs font-bold p-2 bg-slate-50 border border-slate-200 rounded-lg outline-none focus:ring-2 focus:ring-brand-500">
+                  <option value="" ${grade === '' ? 'selected' : ''}>-</option>
+                  ${['A', 'B', 'C', 'D'].map(option => `<option value="${option}" ${grade === option ? 'selected' : ''}>${option}</option>`).join('')}
+                </select>
+              </td>
+              <td id="rapor-olahraga-seni-description-${subject}" class="p-3 text-xs text-slate-600">${description}</td>
+            </tr>`;
+        });
+      },
+
+      updateOlahragaSeniDescription(subject) {
+        const grade = document.getElementById(`rapor-olahraga-seni-${subject}`)?.value;
+        const description = document.getElementById(`rapor-olahraga-seni-description-${subject}`);
+        if (description) description.textContent = OLAHRAGA_SENI_GRADE_DESCRIPTIONS[grade] || '-';
+      },
+
       updateAkhlaqAdabDescription(itemId) {
         const item = AKHLAQ_ADAB_ITEMS.find(entry => entry.id === itemId);
         const grade = document.getElementById(`rapor-adab-${itemId}`)?.value;
@@ -4657,7 +4730,11 @@
             item.id,
             document.getElementById(`rapor-adab-${item.id}`)?.value || ''
           ]));
-          await this.api('/api/nilai-rapor', 'POST', { siswaId, items, akhlaqAdab, ...academic });
+          const olahragaSeni = Object.fromEntries(OLAHRAGA_SENI_ITEMS.map(subject => [
+            subject,
+            document.getElementById(`rapor-olahraga-seni-${subject}`)?.value || ''
+          ]));
+          await this.api('/api/nilai-rapor', 'POST', { siswaId, items, akhlaqAdab, olahragaSeni, ...academic });
           this.showToast('Semua nilai rapor berhasil disimpan', 'success');
           this.loadNilaiRapor();
         } catch (e) {
@@ -4797,6 +4874,20 @@
               <tr>
                 <td style="width: 30%;"><strong>${index + 1}. ${item.nama}</strong><br><span style="font-size: 8pt;">${item.catatan}</span></td>
                 <td style="width: 8%; text-align: center; font-weight: bold;">${grade || '-'}</td>
+                <td style="font-size: 8pt;">${description}</td>
+              </tr>`;
+          });
+
+          const olahragaSeniValues = raporRes.nilaiOlahragaSeni || {};
+          const olahragaSeniBody = document.getElementById('formal-olahraga-seni-body');
+          olahragaSeniBody.innerHTML = '';
+          OLAHRAGA_SENI_ITEMS.forEach((subject, index) => {
+            const grade = olahragaSeniValues[subject] || '-';
+            const description = OLAHRAGA_SENI_GRADE_DESCRIPTIONS[grade] || '-';
+            olahragaSeniBody.innerHTML += `
+              <tr>
+                <td style="width: 30%;"><strong>${index + 1}. ${subject}</strong></td>
+                <td style="width: 8%; text-align: center; font-weight: bold;">${grade}</td>
                 <td style="font-size: 8pt;">${description}</td>
               </tr>`;
           });

@@ -47,6 +47,7 @@ const MASTER_AKHLAQ_ADAB = [
   'lingkungan_masjid',
   'rutinitas_pribadi'
 ];
+const MASTER_OLAHRAGA_SENI = ['ASAD', 'FORSGI'];
 
 // Helper ID Unik
 function generateId(prefix = 'id') {
@@ -334,6 +335,7 @@ function getInitialData() {
     penilaian,
     nilaiRapor: [],
     nilaiAkhlaqAdab: [],
+    nilaiOlahragaSeni: [],
     presensi,
     jurnal
   };
@@ -349,6 +351,7 @@ function normalizeDatabase(data) {
   if (!data.penilaian) data.penilaian = [];
   if (!data.nilaiRapor) data.nilaiRapor = [];
   if (!data.nilaiAkhlaqAdab) data.nilaiAkhlaqAdab = [];
+  if (!data.nilaiOlahragaSeni) data.nilaiOlahragaSeni = [];
   if (!data.presensi) data.presensi = [];
   if (!data.jurnal) data.jurnal = [];
 
@@ -1654,6 +1657,11 @@ async function handleRequest(req, res) {
           n.semester === semester &&
           n.tahunAjaran === tahunAjaran
         )?.values || {},
+        nilaiOlahragaSeni: db.nilaiOlahragaSeni.find(n =>
+          n.siswaId === siswaId &&
+          n.semester === semester &&
+          n.tahunAjaran === tahunAjaran
+        )?.values || {},
         nilaiRapor: db.nilaiRapor.filter(n =>
           (!siswaId || n.siswaId === siswaId) &&
           n.semester === semester &&
@@ -1667,16 +1675,25 @@ async function handleRequest(req, res) {
       if (Array.isArray(body.items)) {
         const { siswaId, semester = '1', tahunAjaran = '2026-2027' } = body;
         const grades = body.akhlaqAdab;
+        const olahragaSeniGrades = body.olahragaSeni;
         const allowedGrades = ['', 'A', 'B', 'C', 'D'];
         const validGrades = grades && typeof grades === 'object' && !Array.isArray(grades) &&
           MASTER_AKHLAQ_ADAB.every(id =>
             Object.prototype.hasOwnProperty.call(grades, id) && allowedGrades.includes(grades[id])
           ) && Object.keys(grades).every(id => MASTER_AKHLAQ_ADAB.includes(id));
+        const validOlahragaSeniGrades = olahragaSeniGrades &&
+          typeof olahragaSeniGrades === 'object' &&
+          !Array.isArray(olahragaSeniGrades) &&
+          MASTER_OLAHRAGA_SENI.every(subject =>
+            Object.prototype.hasOwnProperty.call(olahragaSeniGrades, subject) &&
+            allowedGrades.includes(olahragaSeniGrades[subject])
+          ) &&
+          Object.keys(olahragaSeniGrades).every(subject => MASTER_OLAHRAGA_SENI.includes(subject));
 
         if (!siswaId || body.items.length !== MASTER_KATEGORI.length ||
           !MASTER_KATEGORI.every(kategori => body.items.some(item => item?.kategori === kategori)) ||
-          !validGrades) {
-          return sendJSON(res, 400, { success: false, message: 'Nilai rapor dan Akhlaq & Adab tidak lengkap atau tidak valid' });
+          !validGrades || !validOlahragaSeniGrades) {
+          return sendJSON(res, 400, { success: false, message: 'Nilai rapor, Akhlaq & Adab, dan Olahraga & Seni tidak lengkap atau tidak valid' });
         }
 
         const student = db.siswa.find(s => s.id === siswaId);
@@ -1730,12 +1747,29 @@ async function handleRequest(req, res) {
         if (adabIdx >= 0) db.nilaiAkhlaqAdab[adabIdx] = adabRecord;
         else db.nilaiAkhlaqAdab.push(adabRecord);
 
+        const olahragaSeniIdx = db.nilaiOlahragaSeni.findIndex(n =>
+          n.siswaId === siswaId &&
+          n.semester === semester &&
+          n.tahunAjaran === tahunAjaran
+        );
+        const olahragaSeniRecord = {
+          id: olahragaSeniIdx >= 0 ? db.nilaiOlahragaSeni[olahragaSeniIdx].id : generateId('olahraga_seni'),
+          siswaId,
+          values: olahragaSeniGrades,
+          semester,
+          tahunAjaran,
+          updatedAt: new Date().toISOString()
+        };
+        if (olahragaSeniIdx >= 0) db.nilaiOlahragaSeni[olahragaSeniIdx] = olahragaSeniRecord;
+        else db.nilaiOlahragaSeni.push(olahragaSeniRecord);
+
         if (!await saveDatabaseOrReply(db, res)) return;
         return sendJSON(res, 200, {
           success: true,
           message: 'Semua nilai rapor berhasil disimpan',
           data: records,
-          nilaiAkhlaqAdab: grades
+          nilaiAkhlaqAdab: grades,
+          nilaiOlahragaSeni: olahragaSeniGrades
         });
       }
 

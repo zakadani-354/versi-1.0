@@ -4368,11 +4368,20 @@
         const totalTuntas = summary.reduce((total, item) => total + item.tuntas, 0);
         const totalSiswa = siswaList.length;
         const monthLabel = new Date(`${bulan}-01T00:00:00`).toLocaleDateString('id-ID', { month: 'long', year: 'numeric' });
-        document.getElementById('materi-dashboard-period').textContent = `Capaian hingga ${monthLabel} · Semester ${semester === '2' ? 'Genap' : 'Ganjil'} · Tahun Ajaran ${tahunAjaran}`;
-        document.getElementById('materi-dashboard-total-siswa').textContent = totalSiswa;
-        document.getElementById('materi-dashboard-total-target').textContent = totalTarget;
-        document.getElementById('materi-dashboard-total-tuntas').textContent = totalTuntas;
-        document.getElementById('materi-dashboard-percent').textContent = `${totalTarget ? Math.round((totalTuntas / totalTarget) * 100) : 0}%`;
+        const elPeriod = document.getElementById('materi-dashboard-period');
+        if (elPeriod) elPeriod.textContent = `Capaian hingga ${monthLabel} · Semester ${semester === '2' ? 'Genap' : 'Ganjil'} · Tahun Ajaran ${tahunAjaran}`;
+
+        const elSiswa = document.getElementById('materi-dashboard-total-siswa');
+        if (elSiswa) elSiswa.textContent = totalSiswa || 0;
+
+        const elTarget = document.getElementById('materi-dashboard-total-target');
+        if (elTarget) elTarget.textContent = totalTarget || 0;
+
+        const elTuntas = document.getElementById('materi-dashboard-total-tuntas');
+        if (elTuntas) elTuntas.textContent = totalTuntas || '0/0';
+
+        const elPercent = document.getElementById('materi-dashboard-percent');
+        if (elPercent) elPercent.textContent = `${totalTarget ? Math.round((totalTuntas / totalTarget) * 100) : 0}%`;
 
         const table = document.getElementById('materi-dashboard-student-table');
         const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, char => ({

@@ -4100,22 +4100,86 @@
           </tr>`;
         }).join('');
 
-        container.innerHTML = `<div class="overflow-x-auto"><table class="w-full text-left border-collapse text-xs sm:text-sm">
-          <thead><tr class="bg-slate-50 text-slate-600 font-bold border-b border-slate-200">
-            <th class="p-3 text-center">No</th><th class="p-3">Nama Santri</th><th class="p-3">Kelompok</th><th class="p-3">Kelas</th>${headers}
-          </tr></thead><tbody class="divide-y divide-slate-100 text-slate-700">${rows}</tbody>
-        </table></div>`;
+        // --- Tampilkan checklist vertikal per santri ---
+        const cards = siswaList.map((siswa, index) => {
+          const classTargets = targetList.filter(target => target.kelas === siswa.kelas);
+          const checkboxes = classTargets.map(target => {
+            const checked = monthRecords.some(record =>
+              String(record.siswaId) === String(siswa.id) &&
+              String(record.targetId) === String(target.id) &&
+              String(record.status).toLowerCase() === 'tuntas'
+            );
+            return `
+              <label class="flex items-center gap-2 p-2 hover:bg-slate-50 rounded-lg border border-slate-100 cursor-pointer group">
+                <input type="checkbox" class="monthly-target-check h-4 w-4 rounded text-brand-600 focus:ring-brand-500 shrink-0"
+                  data-monthly-student-id="${escapeHtml(siswa.id)}"
+                  data-monthly-target="${escapeHtml(target.id)}"
+                  ${checked ? 'checked' : ''}>
+                <span class="text-xs text-slate-700 group-hover:text-brand-700">${escapeHtml(target.judul)}</span>
+                <span class="text-[10px] text-slate-400 ml-1">(${escapeHtml(target.kategori)})</span>
+              </label>
+            `;
+          }).join('');
+          const completedCount = classTargets.filter(target =>
+            monthRecords.some(record =>
+              String(record.siswaId) === String(siswa.id) &&
+              String(record.targetId) === String(target.id) &&
+              String(record.status).toLowerCase() === 'tuntas'
+            )
+          ).length;
+          const pct = classTargets.length > 0 ? Math.round((completedCount / classTargets.length) * 100) : 0;
+          return `
+            <div class="border rounded-xl p-3 bg-white hover:shadow-sm transition" data-monthly-student-id="${escapeHtml(siswa.id)}">
+              <div class="flex justify-between items-center mb-2">
+                <span class="font-semibold text-slate-800">${index + 1}. ${escapeHtml(siswa.nama)}</span>
+                <span class="text-xs font-bold px-2 py-0.5 rounded-full bg-brand-100 text-brand-700">${escapeHtml(siswa.kelompok || '-')}</span>
+              </div>
+              <p class="text-[10px] text-slate-500 mb-2">${escapeHtml(siswa.kelas || '-')}</p>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                ${checkboxes}
+              </div>
+              <div class="mt-2 pt-2 border-t border-slate-50 flex justify-between items-center">
+                <span class="text-xs font-bold text-slate-600">Tuntas: ${completedCount}/${classTargets.length}</span>
+                <span class="text-xs text-slate-500">${pct}%</span>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        container.innerHTML = `<div class="space-y-2">${cards}</div>`;
         container.querySelectorAll('.monthly-target-check').forEach(input =>
           input.addEventListener('change', () => this.updateBulananAchievementList())
         );
         this.updateBulananAchievementList();
 
-        // Populate daftar santri untuk dropdown pilihan individu
+        // --- Populate filter Kelompok ---
+        const kelompokSelect = document.getElementById('monthly-filter-kelompok');
+        if (kelompokSelect) {
+          const currentKelompok = kelompokSelect.value;
+          const kelompokList = ['ALL', ...new Set(siswaList.map(s => s.kelompok).filter(Boolean))];
+          kelompokSelect.innerHTML = '<option value="ALL">Semua Kelompok</option>' + kelompokList.filter(k => k !== 'ALL').map(k => `
+            <option value="${escapeHtml(k)}" ${currentKelompok === k ? 'selected' : ''}>${escapeHtml(k)}</option>
+          `).join('');
+        }
+
+        // --- Populate daftar santri untuk dropdown pilihan individu (filter theo kelas) ---
+        const kelasSelect = document.getElementById('monthly-filter-kelas');
+        const selectedKelas = kelasSelect ? kelasSelect.value : 'ALL';
+        const selectedKelompok = kelompokSelect ? kelompokSelect.value : 'ALL';
+        const filteredSiswa = siswaList.filter(s =>
+          (selectedKelas === 'ALL' || String(s.kelas) === selectedKelas) &&
+          (selectedKelompok === 'ALL' || String(s.kelompok) === selectedKelompok)
+        );
         const siswaSelect = document.getElementById('monthly-select-siswa');
         if (siswaSelect) {
-          siswaSelect.innerHTML = '<option value="">Pilih Santri</option>' + siswaList.map(s => `
-            <option value="${escapeHtml(s.id)}">${escapeHtml(s.nama)}</option>
+          const currentSiswa = siswaSelect.value;
+          siswaSelect.innerHTML = '<option value="">Pilih Santri</option>' + filteredSiswa.map(s => `
+            <option value="${escapeHtml(s.id)}" ${currentSiswa === String(s.id) ? 'selected' : ''}>${escapeHtml(s.nama)}</option>
           `).join('');
+          // Jika santri sebelumnya tidak ada dalam filter baru, reset pilihan
+          if (currentSiswa && !filteredSiswa.some(s => String(s.id) === currentSiswa)) {
+            siswaSelect.value = '';
+          }
         }
       },
 
@@ -4136,7 +4200,7 @@
           if (metaEl) metaEl.textContent = 'KELAS : - | KELOMPOK : -';
           if (pctEl) pctEl.textContent = '0%';
           if (progEl) progEl.textContent = '(0/0 Tuntas bulan ini)';
-          document.querySelectorAll('#monthly-checklist-container tr[data-monthly-student-id]').forEach(r => {
+          document.querySelectorAll('#monthly-checklist-container div[data-monthly-student-id]').forEach(r => {
             r.classList.remove('ring-2', 'ring-brand-500', 'bg-brand-50');
           });
           return;
@@ -4153,7 +4217,7 @@
         if (pctEl) pctEl.textContent = `${pct}%`;
         if (progEl) progEl.textContent = `(${checkedCount}/${totalTargets} Tuntas bulan ini)`;
 
-        document.querySelectorAll('#monthly-checklist-container tr[data-monthly-student-id]').forEach(r => {
+        document.querySelectorAll('#monthly-checklist-container div[data-monthly-student-id]').forEach(r => {
           const isSelected = r.dataset.monthlyStudentId === siswaId;
           r.classList.toggle('ring-2', isSelected);
           r.classList.toggle('ring-brand-500', isSelected);
@@ -4169,7 +4233,7 @@
           '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
         })[char]);
         const checkedByStudent = new Map();
-        document.querySelectorAll('#monthly-checklist-container tr[data-monthly-student-id]').forEach(row => {
+        document.querySelectorAll('#monthly-checklist-container div[data-monthly-student-id]').forEach(row => {
           const studentId = row.dataset.monthlyStudentId;
           const student = data.siswaList.find(item => String(item.id) === studentId);
           const completedTargets = [...row.querySelectorAll('.monthly-target-check:checked')].map(input =>
@@ -4190,7 +4254,7 @@
       },
 
       async saveBulananProgress() {
-        const rows = [...document.querySelectorAll('#monthly-checklist-container tr[data-monthly-student-id]')];
+        const rows = [...document.querySelectorAll('#monthly-checklist-container div[data-monthly-student-id]')];
         const data = this.monthlyProgressData;
         if (!data || !rows.length || !data.targetList.length) {
           this.showToast('Tidak ada checklist materi untuk disimpan', 'error');
@@ -5141,7 +5205,7 @@
           }
           const targetById = new Map(data.targetList.map(target => [String(target.id), target]));
           const completedByStudent = new Map(
-            [...document.querySelectorAll('#monthly-checklist-container tr[data-monthly-student-id]')].map(row => [
+            [...document.querySelectorAll('#monthly-checklist-container div[data-monthly-student-id]')].map(row => [
               row.dataset.monthlyStudentId,
               [...row.querySelectorAll('.monthly-target-check:checked')]
                 .map(input => targetById.get(input.dataset.monthlyTarget))

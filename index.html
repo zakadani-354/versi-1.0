@@ -4109,6 +4109,56 @@
           input.addEventListener('change', () => this.updateBulananAchievementList())
         );
         this.updateBulananAchievementList();
+
+        // Populate daftar santri untuk dropdown pilihan individu
+        const siswaSelect = document.getElementById('monthly-select-siswa');
+        if (siswaSelect) {
+          siswaSelect.innerHTML = '<option value="">Pilih Santri</option>' + siswaList.map(s => `
+            <option value="${escapeHtml(s.id)}">${escapeHtml(s.nama)}</option>
+          `).join('');
+        }
+      },
+
+      renderBulananStudent() {
+        const data = this.monthlyProgressData;
+        if (!data) return;
+        const siswaSelect = document.getElementById('monthly-select-siswa');
+        const siswaId = siswaSelect ? siswaSelect.value : '';
+        const siswa = data.siswaList.find(s => String(s.id) === siswaId);
+
+        const nameEl = document.getElementById('monthly-student-name');
+        const metaEl = document.getElementById('monthly-student-meta');
+        const pctEl = document.getElementById('monthly-student-percentage');
+        const progEl = document.getElementById('monthly-student-progress');
+
+        if (!siswa) {
+          if (nameEl) nameEl.textContent = 'Pilih Santri';
+          if (metaEl) metaEl.textContent = 'KELAS : - | KELOMPOK : -';
+          if (pctEl) pctEl.textContent = '0%';
+          if (progEl) progEl.textContent = '(0/0 Tuntas bulan ini)';
+          document.querySelectorAll('#monthly-checklist-container tr[data-monthly-student-id]').forEach(r => {
+            r.classList.remove('ring-2', 'ring-brand-500', 'bg-brand-50');
+          });
+          return;
+        }
+
+        const classTargets = data.targetList.filter(t => t.kelas === siswa.kelas);
+        const row = document.querySelector(`#monthly-checklist-container tr[data-monthly-student-id="${siswaId}"]`);
+        const checkedCount = row ? row.querySelectorAll('.monthly-target-check:checked').length : 0;
+        const totalTargets = classTargets.length;
+        const pct = totalTargets > 0 ? Math.round((checkedCount / totalTargets) * 100) : 0;
+
+        if (nameEl) nameEl.textContent = siswa.nama;
+        if (metaEl) metaEl.textContent = `KELAS : ${siswa.kelas || '-'} | KELOMPOK : ${siswa.kelompok || '-'}`;
+        if (pctEl) pctEl.textContent = `${pct}%`;
+        if (progEl) progEl.textContent = `(${checkedCount}/${totalTargets} Tuntas bulan ini)`;
+
+        document.querySelectorAll('#monthly-checklist-container tr[data-monthly-student-id]').forEach(r => {
+          const isSelected = r.dataset.monthlyStudentId === siswaId;
+          r.classList.toggle('ring-2', isSelected);
+          r.classList.toggle('ring-brand-500', isSelected);
+          r.classList.toggle('bg-brand-50', isSelected);
+        });
       },
 
       updateBulananAchievementList() {

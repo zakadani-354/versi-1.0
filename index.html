@@ -1123,6 +1123,14 @@
                   <select id="monthly-filter-kelas" onchange="app.loadBulananMode()" class="text-xs font-semibold bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 outline-none focus:ring-2 focus:ring-brand-500">
                     <option value="ALL">Semua Kelas</option>
                   </select>
+                  <label for="monthly-filter-kelompok" class="text-xs font-bold text-slate-600">Kelompok:</label>
+                  <select id="monthly-filter-kelompok" onchange="app.loadBulananMode()" class="text-xs font-semibold bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 outline-none focus:ring-2 focus:ring-brand-500">
+                    <option value="ALL">Semua Kelompok</option>
+                  </select>
+                  <label for="monthly-select-siswa" class="text-xs font-bold text-slate-600">Nama Santri:</label>
+                  <select id="monthly-select-siswa" onchange="app.renderBulananStudent()" class="max-w-full text-xs font-bold bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 outline-none focus:ring-2 focus:ring-brand-500">
+                    <option value="">Memuat daftar santri...</option>
+                  </select>
                   <label for="monthly-filter-bulan" class="text-xs font-bold text-slate-600">Bulan:</label>
                   <input type="month" id="monthly-filter-bulan" aria-label="Bulan progres pembelajaran" onchange="app.loadBulananMode()" class="text-xs font-bold bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 outline-none focus:ring-2 focus:ring-brand-500">
                   <button onclick="app.saveBulananProgress()" class="px-3.5 py-2 bg-brand-600 hover:bg-brand-700 text-white rounded-xl text-xs font-bold flex items-center gap-1.5 shadow-sm transition">
@@ -1134,11 +1142,19 @@
                 </div>
               </div>
             </div>
+            <div class="rounded-2xl border border-emerald-200 bg-gradient-to-br from-emerald-50 via-teal-50 to-emerald-100/60 p-4 text-emerald-950 shadow-sm">
+              <h4 id="monthly-student-name" class="text-base font-bold">Pilih Santri</h4>
+              <p id="monthly-student-meta" class="text-xs font-semibold text-emerald-800 mt-0.5">KELAS : - | KELOMPOK : -</p>
+              <div class="mt-3 pt-3 border-t border-emerald-200/80 flex items-baseline gap-2 flex-wrap">
+                <span id="monthly-student-percentage" class="text-3xl font-black text-emerald-700">0%</span>
+                <span id="monthly-student-progress" class="text-xs font-bold text-emerald-800 bg-emerald-200/80 px-2.5 py-1 rounded-full border border-emerald-300">(0/0 Tuntas bulan ini)</span>
+              </div>
+            </div>
             <div id="monthly-checklist-container" class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
               <div class="p-6 text-center text-sm text-slate-400">Pilih kelas dan bulan untuk memuat checklist materi.</div>
             </div>
             <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200">
-              <h4 class="text-sm font-bold text-slate-800 mb-2">Materi Tercapai pada Bulan Terpilih</h4>
+              <h4 class="text-sm font-bold text-slate-800 mb-2">Materi Tuntas Santri pada Bulan Terpilih</h4>
               <div id="monthly-achievement-list" class="text-sm text-slate-500">Belum ada materi tercapai.</div>
             </div>
           </div>
@@ -1299,27 +1315,45 @@
                     <i class="fa-solid fa-chart-line text-brand-600"></i>
                     <span>Dashboard Materi</span>
                   </h2>
-                  <div class="mt-3 flex flex-wrap items-center gap-2">
-                    <label for="materi-dashboard-bulan" class="text-xs font-bold text-slate-600">Periode progres:</label>
-                    <input type="month" id="materi-dashboard-bulan" aria-label="Bulan dashboard materi" onchange="app.loadMateriDashboard()" class="text-xs font-bold bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 outline-none focus:ring-2 focus:ring-brand-500">
+                  <div class="mt-3 flex flex-wrap items-center gap-2 no-print">
+                    <label for="materi-dashboard-filter-kelas" class="text-xs font-bold text-slate-600">Kelas:</label>
+                    <select id="materi-dashboard-filter-kelas" onchange="app.loadMateriDashboard()" class="text-xs font-semibold bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 outline-none focus:ring-2 focus:ring-brand-500">
+                      <option value="ALL">Semua Kelas</option>
+                    </select>
+                    <label for="materi-dashboard-filter-kelompok" class="text-xs font-bold text-slate-600">Kelompok:</label>
+                    <select id="materi-dashboard-filter-kelompok" onchange="app.loadMateriDashboard()" class="text-xs font-semibold bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 outline-none focus:ring-2 focus:ring-brand-500">
+                      <option value="ALL">Semua Kelompok</option>
+                    </select>
+                    <label for="materi-dashboard-filter-bulan" class="text-xs font-bold text-slate-600">Bulan:</label>
+                    <select id="materi-dashboard-filter-bulan" onchange="app.loadMateriDashboard()" class="text-xs font-semibold bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 outline-none focus:ring-2 focus:ring-brand-500">
+                      <option value="ALL">Semua Bulan</option>
+                    </select>
                   </div>
-                  <p id="materi-dashboard-period" class="text-xs text-slate-500">Ringkasan pencapaian kumulatif per kelas</p>
-                  <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 mt-4">
-                    <div class="rounded-xl bg-slate-50 p-3"><div id="materi-dashboard-total-siswa" class="text-2xl font-black text-brand-600">0</div><div class="text-xs text-slate-500">Santri</div></div>
-                    <div class="rounded-xl bg-slate-50 p-3"><div id="materi-dashboard-total-target" class="text-2xl font-black text-brand-600">0</div><div class="text-xs text-slate-500">Target Materi</div></div>
-                    <div class="rounded-xl bg-slate-50 p-3"><div id="materi-dashboard-total-tuntas" class="text-2xl font-black text-emerald-600">0</div><div class="text-xs text-slate-500">Capaian Tuntas</div></div>
-                    <div class="rounded-xl bg-slate-50 p-3"><div id="materi-dashboard-percent" class="text-2xl font-black text-brand-600">0%</div><div class="text-xs text-slate-500">Persentase Keseluruhan</div></div>
+                  <p id="materi-dashboard-period" class="text-xs text-slate-500 mt-2">Ringkasan pencapaian sesuai filter</p>
+                  <div class="grid grid-cols-2 lg:grid-cols-3 gap-3 mt-4">
+                    <div class="rounded-xl bg-slate-50 p-3"><div id="materi-dashboard-total-siswa" class="text-2xl font-black text-brand-600">0</div><div class="text-xs text-slate-500">Santri Terfilter</div></div>
+                    <div class="rounded-xl bg-slate-50 p-3"><div id="materi-dashboard-total-tuntas" class="text-2xl font-black text-emerald-600">0/0</div><div class="text-xs text-slate-500">Target Tuntas</div></div>
+                    <div class="rounded-xl bg-emerald-50 p-3"><div id="materi-dashboard-percent" class="text-2xl font-black text-emerald-700">0%</div><div class="text-xs text-slate-600">Persentase Pencapaian Target</div></div>
                   </div>
                 </div>
-                <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200">
-                  <h3 class="text-sm font-bold text-slate-800 mb-3">Persentase Pencapaian per Kelas</h3>
-                  <div class="relative h-72"><canvas id="chart-materi-per-kelas"></canvas></div>
+                <div class="grid grid-cols-1 xl:grid-cols-3 gap-4">
+                  <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200">
+                    <h3 class="text-sm font-bold text-slate-800 mb-3">Status Pencapaian Target</h3>
+                    <div class="relative h-72"><canvas id="chart-materi-dashboard-donut"></canvas></div>
+                  </div>
+                  <div class="xl:col-span-2 bg-white p-4 rounded-2xl shadow-sm border border-slate-200">
+                    <h3 class="text-sm font-bold text-slate-800 mb-3">Persentase Pencapaian per Bulan</h3>
+                    <div class="relative h-72"><canvas id="chart-materi-dashboard-bulanan"></canvas></div>
+                  </div>
                 </div>
                 <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
                   <div class="overflow-x-auto">
                     <table class="w-full text-left border-collapse text-xs sm:text-sm">
-                      <thead><tr class="bg-slate-50 text-slate-600 font-bold"><th class="p-3">Kelas</th><th class="p-3 text-center">Santri</th><th class="p-3 text-center">Target Maksimal</th><th class="p-3 text-center">Tuntas</th><th class="p-3 text-center">Pencapaian</th></tr></thead>
-                      <tbody id="materi-dashboard-class-table" class="divide-y divide-slate-100 text-slate-700"></tbody>
+                      <thead><tr class="bg-slate-50 text-slate-600 font-bold">
+                        <th class="p-3 text-center">No.</th><th class="p-3">Nama</th><th class="p-3">Kelompok</th><th class="p-3">Kelas</th>
+                        <th class="p-3 text-center">Persentase Pencapaian</th><th class="p-3 text-center">Ketuntasan</th>
+                      </tr></thead>
+                      <tbody id="materi-dashboard-student-table" class="divide-y divide-slate-100 text-slate-700"></tbody>
                     </table>
                   </div>
                 </div>
@@ -2257,7 +2291,8 @@
         pie: null,
         capaian: null,
         capaianPrint: null,
-        materiKelas: null
+        materiDashboardDonut: null,
+        materiDashboardBulanan: null
       },
       raporListLoadVersion: 0,
       raporValueLoadVersion: 0,
@@ -2380,6 +2415,7 @@
 
         // Kelas
         fill('dash-filter-kelas', this.meta.kelasList, 'Semua Kelas');
+        fill('materi-dashboard-filter-kelas', this.meta.kelasList, 'Semua Kelas');
         fill('jurnal-filter-kelas', this.meta.kelasList, 'Semua Kelas');
         fill('presensi-filter-kelas', this.meta.kelasList, 'Semua Kelas');
         fill('siswa-filter-kelas', this.meta.kelasList, 'Semua Kelas');
@@ -2394,6 +2430,7 @@
 
         // Kelompok
         fill('dash-filter-kelompok', this.meta.kelompokList, 'Semua Kelompok');
+        fill('materi-dashboard-filter-kelompok', this.meta.kelompokList, 'Semua Kelompok');
         fill('presensi-filter-kelompok', this.meta.kelompokList, 'Semua Kelompok');
         fill('siswa-filter-kelompok', this.meta.kelompokList, 'Semua Kelompok');
         fill('modal-siswa-kelompok', this.meta.kelompokList);
@@ -4236,6 +4273,111 @@
           }
         });
       },
+
+        // 1. Doughnut Chart: Overall Status Target Achieved vs Not Achieved
+        const totalTargets = targetList.length;
+        const totalTuntasAchieved = records.filter(r => String(r.status).toLowerCase() === 'tuntas').length;
+        const totalNotTuntas = totalTargets - totalTuntasAchieved;
+
+        if (this.charts.donut) this.charts.donut.destroy();
+        const donutCanvas = document.getElementById('chart-materi-dashboard-donut');
+        this.charts.donut = new Chart(donutCanvas, {
+          type: 'doughnut',
+          data: {
+            labels: ['Tuntas', 'Belum Tuntas'],
+            datasets: [{
+              data: [totalTuntasAchieved, totalNotTuntas],
+              backgroundColor: ['#10b981', '#cbd5e1'], // emerald-500, slate-300
+              hoverOffset: 4
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { position: 'bottom' },
+              tooltip: { callbacks: { label: context => `${context.label}: ${context.parsed} (${((context.parsed / totalTargets) * 100).toFixed(1)}%)` } }
+            }
+          }
+        });
+
+        // 2. Monthly Chart: Percentage Achievement per Month (Simple implementation based on available records)
+        // Since API returns cumulative, we need to map records to months and calculate progress per month range in filtered set.
+        const monthlyData = {};
+        records.forEach(record => {
+          const monthKey = record.tanggal?.slice(0, 7) || 'Unknown'; // YYYY-MM
+          if (!monthlyData[monthKey]) {
+            monthlyData[monthKey] = { tuntas: 0, total: 0 };
+          }
+          monthlyData[monthKey].total++;
+          if (String(record.status).toLowerCase() === 'tuntas') {
+            monthlyData[monthKey].tuntas++;
+          }
+        });
+        const monthlyLabels = Object.keys(monthlyData).sort();
+        const monthlyPercentages = monthlyLabels.map(key => Math.round((monthlyData[key].tuntas / monthlyData[key].total) * 100));
+
+        if (this.charts.monthly) this.charts.monthly.destroy();
+        const monthlyCanvas = document.getElementById('chart-materi-dashboard-bulanan');
+        this.charts.monthly = new Chart(monthlyCanvas, {
+          type: 'line', // Changed from bar to line for trend visualization
+          data: {
+            labels: monthlyLabels.map(key => key.replace('-', '/')),
+            datasets: [{
+              label: 'Persentase Tuntas (%)',
+              data: monthlyPercentages,
+              borderColor: '#168A62',
+              backgroundColor: 'rgba(22, 138, 98, 0.2)',
+              fill: true,
+              tension: 0.3
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+              y: { beginAtZero: true, max: 100, ticks: { callback: value => `${value}%` } },
+              x: { title: { display: true, text: 'Bulan (YYYY/MM)' } }
+            },
+            plugins: {
+              legend: { display: false },
+              tooltip: { callbacks: { label: context => `Persentase: ${context.parsed.y}%` } }
+            }
+          }
+        });
+
+        // 3. Student Table: Per Santri Details
+        const studentMap = new Map(siswaList.map(s => [String(s.id), s]));
+        const studentTableHtml = siswaList.map(s => {
+          const studentRecords = records.filter(r => String(r.siswaId) === String(s.id));
+          const totalSesi = studentRecords.length;
+          const sHadir = studentRecords.filter(r => (r.status || '').toLowerCase() === 'hadir').length;
+          const sSakit = studentRecords.filter(r => (r.status || '').toLowerCase() === 'sakit').length;
+          const sIzin = studentRecords.filter(r => (r.status || '').toLowerCase() === 'izin').length;
+          const sAlpa = studentRecords.filter(r => (r.status || '').toLowerCase() === 'alpa').length;
+          const studentPersen = totalSesi > 0 ? Math.round((sHadir / totalSesi) * 100) : 0;
+          
+          // Target achievement calculation (re-using logic from renderMateriDashboard)
+          const targetKelas = targetList.filter(t => t.kelas === s.kelas);
+          const targetIds = new Set(targetKelas.map(t => String(t.id)));
+          const tuntasCount = studentRecords.filter(record =>
+            targetIds.has(String(record.targetId)) &&
+            String(record.status).toLowerCase() === 'tuntas'
+          ).length;
+          const targetPersen = targetKelas.length > 0 ? Math.round((tuntasCount / targetKelas.length) * 100) : 0;
+
+          return `
+          <tr class=\"divide-y divide-slate-100 text-slate-700\">
+            <td class=\"p-3 font-semibold\">${s.nama}</td>
+            <td class=\"p-3 text-center\">${s.kelompok}</td>
+            <td class=\"p-3 text-center\">${s.kelas}</td>
+            <td class=\"p-3 text-center\">${studentPersen}%</td>
+            <td class=\"p-3 text-center\">${targetPersen}%</td>
+          </tr>`;
+        }).join('');
+
+        document.getElementById('materi-dashboard-student-table').innerHTML = studentTableHtml || '<tr class=\"divide-y divide-slate-100 text-slate-700\"><td colspan=\"5\" class=\"p-6 text-center text-slate-400\">Belum ada data santri terfilter.</td></tr>';
+
 
       async loadTargetMateri(forceRefresh = false) {
         const kelas = document.getElementById('target-filter-kelas').value;

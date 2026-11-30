@@ -497,8 +497,11 @@
           <button onclick="app.navigate('siswa')" class="nav-btn px-3 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 text-slate-600 hover:bg-slate-100 transition" data-target="siswa">
             <i class="fa-solid fa-users"></i> Siswa
           </button>
-          <button onclick="app.navigate('target')" class="nav-btn px-3 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 text-slate-600 hover:bg-slate-100 transition" data-target="target">
-            <i class="fa-solid fa-bullseye"></i> Target & Raport
+                    <button onclick="app.navigate('materi')" class="nav-btn px-3 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 text-slate-600 hover:bg-slate-100 transition" data-target="materi">
+                      <i class="fa-solid fa-book-open"></i> Materi
+                    </button>
+                    <button onclick="app.navigate('rapor')" class="nav-btn px-3 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 text-slate-600 hover:bg-slate-100 transition" data-target="rapor">
+                      <i class="fa-solid fa-file-lines"></i> Raport
           </button>
           <button id="nav-btn-guru" onclick="app.navigate('guru')" class="nav-btn hidden px-3 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 text-slate-600 hover:bg-slate-100 transition" data-target="guru">
             <i class="fa-solid fa-chalkboard-user"></i> Guru
@@ -996,32 +999,20 @@
       </section>
 
       <!-- ======================================================== -->
-      <!-- TAB 5: TARGET MATERI & PENILAIAN                         -->
+            <!-- TAB 5: MATERI                                            -->
       <!-- ======================================================== -->
-      <section id="tab-target" class="tab-pane hidden space-y-4">
+            <section id="tab-materi" class="tab-pane hidden space-y-4">
         
-        <!-- Judul Halaman Target -->
+        <!-- Judul Halaman Materi -->
         <div class="bg-white p-4 sm:p-5 rounded-2xl shadow-sm border border-slate-200">
           <div>
             <h2 class="text-lg sm:text-xl font-bold text-slate-800 flex items-center gap-2">
               <i class="fa-solid fa-award text-brand-600"></i>
-              <span>Target Kurikulum & Penilaian Raport</span>
+                    <span>Materi Kurikulum</span>
             </h2>
-            <p class="text-xs text-slate-500">7 Kategori materi pembelajaran & pencapaian santri</p>
+                  <p class="text-xs text-slate-500">Target dan pencapaian materi pembelajaran</p>
           </div>
         </div>
-
-        <!-- Menu Utama Target -->
-        <nav class="grid grid-cols-2 gap-2 no-print" aria-label="Menu Target">
-          <button id="target-section-curriculum" type="button" onclick="app.setTargetSection('curriculum')" aria-current="page" class="flex items-center justify-center gap-2 px-3 py-3 rounded-xl text-xs sm:text-sm font-bold bg-brand-600 text-white shadow-sm transition">
-            <i class="fa-solid fa-list-check"></i>
-            <span>Target Kurikulum</span>
-          </button>
-          <button id="target-section-rapor" type="button" onclick="app.setTargetSection('rapor')" class="flex items-center justify-center gap-2 px-3 py-3 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">
-            <i class="fa-solid fa-file-lines"></i>
-            <span>Penilaian Raport</span>
-          </button>
-        </nav>
 
         <!-- Semester dan Tahun Ajaran -->
         <div class="flex flex-wrap items-center gap-2 no-print">
@@ -1036,65 +1027,67 @@
           </div>
         </div>
 
-        <div id="target-curriculum-section" class="space-y-4">
-          <!-- Pilihan Tampilan Target Kurikulum -->
-          <nav id="target-curriculum-subnav" class="flex flex-wrap gap-2 no-print" aria-label="Tampilan Target Kurikulum">
-            <button id="target-subnav-list" onclick="app.setTargetMode('list')" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-brand-600 text-white shadow-sm transition">
-              <i class="fa-solid fa-list-check mr-1"></i> Daftar Target Materi
-            </button>
-            <button id="target-subnav-capaian" onclick="app.setTargetMode('capaian')" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">
-              <i class="fa-solid fa-pen-ruler mr-1"></i> Pencapaian Materi
-            </button>
-          </nav>
+              <!-- Sub-menu Materi: LIST MATERI, PENCAPAIAN MATERI, DASHBOARD -->
+              <nav id="materi-subnav" class="flex flex-wrap gap-2 no-print" aria-label="Sub-menu Materi">
+                <button id="materi-subnav-list" onclick="app.setMateriMode('list')" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-brand-600 text-white shadow-sm transition" aria-current="page">
+                  <i class="fa-solid fa-list-check mr-1"></i> LIST MATERI
+                </button>
+                <button id="materi-subnav-capaian" onclick="app.setMateriMode('capaian')" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">
+                  <i class="fa-solid fa-pen-ruler mr-1"></i> PENCAPAIAN MATERI
+                </button>
+                <button id="materi-subnav-dashboard" onclick="app.setMateriMode('dashboard')" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">
+                  <i class="fa-solid fa-chart-line mr-1"></i> DASHBOARD
+                </button>
+              </nav>
 
-          <div id="target-view-list" class="space-y-4">
-          <!-- 5A. SUB-TAB: DAFTAR TARGET MATERI -->
-          <!-- Toolbar Filter & Tambah Target -->
-          <div class="flex flex-wrap items-center justify-between gap-2 no-print">
-            <div class="flex flex-wrap items-center gap-2">
-              <select id="target-filter-kelas" onchange="app.loadTargetMateri()" class="text-xs font-semibold bg-white border border-slate-200 rounded-xl px-3 py-2 outline-none focus:ring-2 focus:ring-brand-500">
-                <option value="ALL">Semua Kelas</option>
-              </select>
+              <div id="target-view-list" class="space-y-4">
+              <!-- 5A. SUB-TAB: DAFTAR TARGET MATERI -->
+              <!-- Toolbar Filter & Tambah Target -->
+              <div class="flex flex-wrap items-center justify-between gap-2 no-print">
+                <div class="flex flex-wrap items-center gap-2">
+                  <select id="target-filter-kelas" onchange="app.loadTargetMateri()" class="text-xs font-semibold bg-white border border-slate-200 rounded-xl px-3 py-2 outline-none focus:ring-2 focus:ring-brand-500">
+                    <option value="ALL">Semua Kelas</option>
+                  </select>
 
-              <select id="target-filter-kategori" onchange="app.loadTargetMateri()" class="text-xs font-semibold bg-white border border-slate-200 rounded-xl px-3 py-2 outline-none focus:ring-2 focus:ring-brand-500">
-                <option value="ALL">Semua Kategori Materi</option>
-              </select>
-            </div>
-
-            <div class="flex items-center gap-2">
-              <button onclick="app.openModalImportTarget()" class="px-3 py-2 bg-emerald-100 hover:bg-emerald-200 text-emerald-800 rounded-xl text-xs font-bold flex items-center gap-1.5 transition active:scale-95">
-                <i class="fa-solid fa-file-excel text-emerald-600"></i>
-                <span class="hidden sm:inline">Import Excel/CSV</span>
-              </button>
-              <button onclick="app.openModalTarget()" class="px-3.5 py-2 bg-brand-600 hover:bg-brand-700 text-white rounded-xl text-xs font-bold flex items-center gap-1.5 shadow-sm active:scale-95 transition">
-                <i class="fa-solid fa-plus"></i> Tambah Target
-              </button>
-            </div>
+                  <select id="target-filter-kategori" onchange="app.loadTargetMateri()" class="text-xs font-semibold bg-white border border-slate-200 rounded-xl px-3 py-2 outline-none focus:ring-2 focus:ring-brand-500">
+                    <option value="ALL">Semua Kategori Materi</option>
+                  </select>
           </div>
 
-          <!-- Bulk Action Bar Target -->
-          <div id="target-bulk-bar" class="hidden bg-emerald-50 border border-emerald-200 p-3 rounded-2xl flex items-center justify-between no-print">
-            <div class="text-xs font-bold text-emerald-800 flex items-center gap-2">
-              <i class="fa-solid fa-check-double text-emerald-600"></i>
-              <span id="target-selected-count">0 Target Terpilih</span>
-            </div>
-            <button onclick="app.bulkDeleteTarget()" class="px-3 py-1.5 bg-red-600 hover:bg-red-700 text-white text-xs font-bold rounded-xl flex items-center gap-1 shadow-sm active:scale-95 transition">
-              <i class="fa-solid fa-trash-can"></i> Hapus Terpilih
+                <div class="flex items-center gap-2">
+                  <button onclick="app.openModalImportTarget()" class="px-3 py-2 bg-emerald-100 hover:bg-emerald-200 text-emerald-800 rounded-xl text-xs font-bold flex items-center gap-1.5 transition active:scale-95">
+                    <i class="fa-solid fa-file-excel text-emerald-600"></i>
+                    <span class="hidden sm:inline">Import Excel/CSV</span>
+                  </button>
+                  <button onclick="app.openModalTarget()" class="px-3.5 py-2 bg-brand-600 hover:bg-brand-700 text-white rounded-xl text-xs font-bold flex items-center gap-1.5 shadow-sm active:scale-95 transition">
+                    <i class="fa-solid fa-plus"></i> Tambah Target
             </button>
           </div>
+              </div>
 
-          <!-- Tabel Target Materi -->
-          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden card-print">
-            <div class="overflow-x-auto">
-              <table class="w-full text-left border-collapse text-xs sm:text-sm">
-                <thead>
-                  <tr class="bg-slate-50 text-slate-600 font-bold border-b border-slate-200">
-                    <th class="p-3 text-center w-10 no-print">
-                      <input type="checkbox" id="target-check-all" onchange="app.toggleCheckAll('target', this)" class="rounded text-brand-600 focus:ring-brand-500 w-4 h-4">
-                    </th>
-                    <th class="p-3">Kelas</th>
-                    <th class="p-3">Kategori Materi</th>
-                    <th class="p-3 font-semibold">Judul Indikator Target</th>
+              <!-- Bulk Action Bar Target -->
+              <div id="target-bulk-bar" class="hidden bg-emerald-50 border border-emerald-200 p-3 rounded-2xl flex items-center justify-between no-print">
+                <div class="text-xs font-bold text-emerald-800 flex items-center gap-2">
+                  <i class="fa-solid fa-check-double text-emerald-600"></i>
+                  <span id="target-selected-count">0 Target Terpilih</span>
+                </div>
+                <button onclick="app.bulkDeleteTarget()" class="px-3 py-1.5 bg-red-600 hover:bg-red-700 text-white text-xs font-bold rounded-xl flex items-center gap-1 shadow-sm active:scale-95 transition">
+                  <i class="fa-solid fa-trash-can"></i> Hapus Terpilih
+                </button>
+              </div>
+
+              <!-- Tabel Target Materi -->
+              <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden card-print">
+                <div class="overflow-x-auto">
+                  <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                    <thead>
+                      <tr class="bg-slate-50 text-slate-600 font-bold border-b border-slate-200">
+                        <th class="p-3 text-center w-10 no-print">
+                          <input type="checkbox" id="target-check-all" onchange="app.toggleCheckAll('target', this)" class="rounded text-brand-600 focus:ring-brand-500 w-4 h-4">
+                        </th>
+                        <th class="p-3">Kelas</th>
+                        <th class="p-3">Kategori Materi</th>
+                        <th class="p-3 font-semibold">Judul Indikator Target</th>
                     <th class="p-3">Uraian / Deskripsi</th>
                     <th class="p-3 text-center no-print">Aksi</th>
                   </tr>
@@ -1107,8 +1100,18 @@
           </div>
         </div>
 
-        <!-- 5B. SUB-TAB: PENCAPAIAN TARGET PER SANTRI -->
+        <!-- 5B. SUB-TAB: PENCAPAIAN MATERI -->
         <div id="target-view-capaian" class="hidden space-y-4">
+          <nav class="flex flex-wrap gap-2 no-print" aria-label="Sub-menu Pencapaian Materi">
+            <button id="capaian-subnav-bulanan" onclick="app.setCapaianMode('bulanan')" class="px-3 py-2 rounded-xl text-xs font-bold bg-brand-600 text-white shadow-sm transition" aria-current="page">
+              <i class="fa-solid fa-calendar-check mr-1"></i> PROGRES PEMBELAJARAN BULANAN
+            </button>
+            <button id="capaian-subnav-kumulatif" onclick="app.setCapaianMode('kumulatif')" class="px-3 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">
+              <i class="fa-solid fa-layer-group mr-1"></i> CAPAIAN PEMBELAJARAN KUMULATIF
+            </button>
+          </nav>
+
+          <div id="capaian-view-bulanan" class="space-y-4">
           <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 flex flex-col gap-3 no-print">
             <div class="flex flex-wrap items-center justify-between gap-3">
               <div class="flex flex-wrap items-center gap-2 min-w-0 max-w-full">
@@ -1249,12 +1252,114 @@
               </table>
             </div>
           </div>
+
+          <div id="capaian-view-kumulatif" class="hidden space-y-4">
+            <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200">
+              <h3 class="text-lg font-bold text-slate-800 mb-4">Capaian Pembelajaran Kumulatif</h3>
+              <p class="text-sm text-slate-500">Menampilkan pencapaian materi keseluruhan siswa (seperti tampilan sebelumnya).</p>
+              <!-- Existing cumulative achievement content will be rendered here -->
+            </div>
           </div>
         </div>
+      </section>
+
+      <!-- ======================================================== -->
+              <!-- TAB 5B: MATERI DASHBOARD (separate section for dashboard) -->
+              <!-- ======================================================== -->
+              <section id="target-view-dashboard" class="tab-pane hidden space-y-4">
+                <div class="bg-white p-4 sm:p-5 rounded-2xl shadow-sm border border-slate-200">
+                  <h2 class="text-lg sm:text-xl font-bold text-slate-800 flex items-center gap-2">
+                    <i class="fa-solid fa-chart-line text-brand-600"></i>
+                    <span>Dashboard Materi</span>
+                  </h2>
+                  <p class="text-xs text-slate-500">Ringkasan pencapaian materi per kelas dan kategori</p>
+                
+                  <!-- Dashboard content will be rendered by loadDashboard() -->
+                  <div id="dashboard-print-summary" class="mt-4 text-sm text-slate-500">
+                      Ringkasan pencapaian materi per kelas dan kategori
+                  </div>
+                
+                  <!-- Chart containers -->
+                  <div class="space-y-4">
+                      <div class="bg-white p-3 rounded-2xl shadow-sm border border-slate-200">
+                          <h3 class="text-sm font-bold text-slate-800 mb-2">Ringkasan Pencapaian</h3>
+                          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                              <div class="bg-white p-3 rounded-md shadow-sm">
+                                  <div class="text-2xl font-bold text-brand-600">${this.dashboardData?.ringkasan?.totalSiswa || 0}</div>
+                                  <div class="text-sm text-slate-600">Total Siswa</div>
+                              </div>
+                              <div class="bg-white p-3 rounded-md shadow-sm">
+                                  <div class="text-2xl font-bold text-brand-600">${this.dashboardData?.ringkasan?.persenHadir || 0}%</div>
+                                  <div class="text-sm text-slate-600">Persen Hadir</div>
+                              </div>
+                              <div class="bg-white p-3 rounded-md shadow-sm">
+                                  <div class="text-2xl font-bold text-brand-600">${this.dashboardData?.ringkasan?.persenTargetGlobal || 0}%</div>
+                                  <div class="text-sm text-slate-600">Persen Target</div>
+                              </div>
+                              <div class="bg-white p-3 rounded-md shadow-sm">
+                                  <div class="text-2xl font-bold text-brand-600">${this.dashboardData?.ringkasan?.totalPresensiRecord || 0}</div>
+                                  <div class="text-sm text-slate-600">Total Presensi</div>
+                              </div>
+                          </div>
+                      </div>
+                  </div>
+                
+                  <div class="space-y-4">
+                      <div class="bg-white p-3 rounded-2xl shadow-sm border border-slate-200">
+                          <h3 class="text-sm font-bold text-slate-800 mb-2">Diagram Batang - Pencapaian</h3>
+                          <canvas id="chart-batang-presensi" class="w-full"></canvas>
+                      </div>
+                  </div>
+                
+                  <div class="space-y-4">
+                      <div class="bg-white p-3 rounded-2xl shadow-sm border border-slate-200">
+                          <h3 class="text-sm font-bold text-slate-800 mb-2">Diagram Pie - Persentase Target</h3>
+                          <canvas id="chart-pie-target" class="w-full"></canvas>
+                      </div>
+                  </div>
+                
+                  <div class="space-y-4">
+                      <div class="bg-white p-3 rounded-2xl shadow-sm border border-slate-200">
+                          <h3 class="text-sm font-bold text-slate-800 mb-2">Tabel Per Siswa</h3>
+                          <div class="overflow-x-auto">
+                              <select id="dash-filter-siswa" class="w-full mb-2">
+                                  <option value="">Semua Santri</option>
+                              </select>
+                              <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                                  <thead>
+                                      <tr class="bg-slate-50 text-slate-600 font-bold">
+                                          <th class="p-3">Nama Santri</th>
+                                          <th class="p-3">Kelas</th>
+                                          <th class="p-3">Target</th>
+                                          <th class="p-3">Tuntas</th>
+                                          <th class="p-3">Persentase</th>
+                                      </tr>
+                                  </thead>
+                                  <tbody class="divide-y divide-slate-100 text-slate-700">
+                                      <!-- Data siswa dirender lewat JS -->
+                                  </tbody>
+                              </table>
+                          </div>
+                      </div>
+                  </div>
+                </div>
+              </section>
+
+              <!-- ======================================================== -->
+      <!-- TAB 6: RAPORT                                              -->
+      <!-- ======================================================== -->
+      <section id="tab-rapor" class="tab-pane hidden space-y-4">
+        <div class="bg-white p-4 sm:p-5 rounded-2xl shadow-sm border border-slate-200">
+          <div>
+            <h2 class="text-lg sm:text-xl font-bold text-slate-800 flex items-center gap-2">
+              <i class="fa-solid fa-file-lines text-brand-600"></i>
+              <span>Raport 7 Kategori</span>
+            </h2>
+            <p class="text-xs text-slate-500">Nilai rapor per siswa per mata pelajaran</p>
+          </div>
         </div>
 
-        <!-- 5C. SUB-TAB: NILAI RAPOR 7 SUBJEK -->
-        <div id="target-view-rapor" class="hidden space-y-4">
+        <div id="target-view-rapor" class="space-y-4">
           <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 flex flex-wrap items-center justify-between gap-3 no-print">
             <div class="flex flex-wrap items-center gap-2">
               <label for="rapor-filter-kelas" class="text-xs font-bold text-slate-600">Kelas:</label>
@@ -1461,13 +1566,12 @@
           </div>
           <p class="text-xs text-slate-500 no-print">Kriteria: A = 91-100, B = 81-90, C = 71-80, D = 0-70.</p>
         </div>
-
       </section>
 
       <!-- ======================================================== -->
-      <!-- TAB 6: KELOLA GURU (KHUSUS ADMIN)                        -->
-      <!-- ======================================================== -->
-      <section id="tab-guru" class="tab-pane hidden space-y-6">
+              <!-- TAB 7: KELOLA GURU (KHUSUS ADMIN)                        -->
+              <!-- ======================================================== -->
+              <section id="tab-guru" class="tab-pane hidden space-y-6">
         
         <div class="bg-white p-4 sm:p-5 rounded-2xl shadow-sm border border-slate-200 flex flex-col md:flex-row md:items-center justify-between gap-4 no-print">
           <div>
@@ -1527,9 +1631,13 @@
         <i class="fa-solid fa-users text-lg"></i>
         <span class="text-[10px] font-bold mt-1">Siswa</span>
       </button>
-      <button onclick="app.navigate('target')" class="bottom-nav-item flex flex-col items-center justify-center flex-1 py-1 text-slate-400 hover:text-brand-600 transition" data-target="target">
-        <i class="fa-solid fa-bullseye text-lg"></i>
-        <span class="text-[10px] font-bold mt-1">Target</span>
+            <button onclick="app.navigate('materi')" class="bottom-nav-item flex flex-col items-center justify-center flex-1 py-1 text-slate-400 hover:text-brand-600 transition" data-target="materi">
+              <i class="fa-solid fa-book-open text-lg"></i>
+              <span class="text-[10px] font-bold mt-1">Materi</span>
+            </button>
+            <button onclick="app.navigate('rapor')" class="bottom-nav-item flex flex-col items-center justify-center flex-1 py-1 text-slate-400 hover:text-brand-600 transition" data-target="rapor">
+              <i class="fa-solid fa-file-lines text-lg"></i>
+              <span class="text-[10px] font-bold mt-1">Raport</span>
       </button>
       <button id="bottom-nav-guru" onclick="app.navigate('guru')" class="bottom-nav-item hidden flex flex-col items-center justify-center flex-1 py-1 text-slate-400 hover:text-brand-600 transition" data-target="guru">
         <i class="fa-solid fa-chalkboard-user text-lg"></i>
@@ -2136,7 +2244,7 @@
         ]
       },
       currentTab: 'dashboard',
-      currentTargetSection: 'curriculum',
+      currentTargetSection: 'materi',
       currentCurriculumMode: 'list',
       currentTargetMode: 'list',
       dashboardData: null,
@@ -2542,7 +2650,8 @@
         else if (tabId === 'jurnal') this.loadJurnal();
         else if (tabId === 'presensi') this.loadPresensiInput();
         else if (tabId === 'siswa') this.loadSiswa();
-        else if (tabId === 'target') this.setTargetSection(this.currentTargetSection);
+                else if (tabId === 'materi') this.setMateriMode(this.currentCurriculumMode || 'list');
+                else if (tabId === 'rapor') this.setTargetSection('rapor');
         else if (tabId === 'guru') this.loadGuru();
 
         window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -3798,11 +3907,11 @@
       // ==========================================
       setTargetSection(section) {
         const isRapor = section === 'rapor';
-        this.currentTargetSection = isRapor ? 'rapor' : 'curriculum';
+              this.currentTargetSection = isRapor ? 'rapor' : 'materi';
 
-        const curriculumButton = document.getElementById('target-section-curriculum');
+              const materiButton = document.getElementById('target-section-materi');
         const raporButton = document.getElementById('target-section-rapor');
-        [curriculumButton, raporButton].forEach((button, index) => {
+              [materiButton, raporButton].forEach((button, index) => {
           const isActive = index === (isRapor ? 1 : 0);
           button.classList.toggle('bg-brand-600', isActive);
           button.classList.toggle('text-white', isActive);
@@ -3814,7 +3923,7 @@
           else button.removeAttribute('aria-current');
         });
 
-        document.getElementById('target-curriculum-section').classList.toggle('hidden', isRapor);
+        document.getElementById('tab-materi').classList.toggle('hidden', isRapor);
         document.getElementById('target-view-rapor').classList.toggle('hidden', !isRapor);
 
         if (isRapor) {
@@ -3825,18 +3934,20 @@
         }
       },
 
-      setTargetMode(mode) {
-        if (!['list', 'capaian'].includes(mode)) mode = 'list';
-        const btnList = document.getElementById('target-subnav-list');
-        const btnCapaian = document.getElementById('target-subnav-capaian');
+      setMateriMode(mode) {
+              if (!['list', 'capaian', 'dashboard'].includes(mode)) mode = 'list';
+              const btnList = document.getElementById('materi-subnav-list');
+              const btnCapaian = document.getElementById('materi-subnav-capaian');
+              const btnDashboard = document.getElementById('materi-subnav-dashboard');
         const viewList = document.getElementById('target-view-list');
         const viewCapaian = document.getElementById('target-view-capaian');
-        this.currentTargetSection = 'curriculum';
+              const viewDashboard = document.getElementById('target-view-dashboard');
+        this.currentTargetSection = 'materi';
         this.currentCurriculumMode = mode;
         this.currentTargetMode = mode;
 
-        [btnList, btnCapaian].forEach((button, index) => {
-          const isActive = index === (mode === 'list' ? 0 : 1);
+              [btnList, btnCapaian, btnDashboard].forEach((button, index) => {
+                const isActive = index === (mode === 'list' ? 0 : mode === 'capaian' ? 1 : 2);
           button.classList.toggle('bg-brand-600', isActive);
           button.classList.toggle('text-white', isActive);
           button.classList.toggle('shadow-sm', isActive);
@@ -3848,13 +3959,82 @@
         });
         viewList.classList.toggle('hidden', mode !== 'list');
         viewCapaian.classList.toggle('hidden', mode !== 'capaian');
+              viewDashboard.classList.toggle('hidden', mode !== 'dashboard');
 
         if (mode === 'list') {
           this.loadTargetMateri();
-        } else {
+              } else if (mode === 'capaian') {
           this.loadEvaluasiMode();
+              } else if (mode === 'dashboard') {
+                this.loadDashboard();
+              }
+            },
+
+            setCapaianMode(mode) {
+              if (!['bulanan', 'kumulatif'].includes(mode)) mode = 'bulanan';
+              const btnBulanan = document.getElementById('capaian-subnav-bulanan');
+              const btnKumulatif = document.getElementById('capaian-subnav-kumulatif');
+              const viewBulanan = document.getElementById('capaian-view-bulanan');
+              const viewKumulatif = document.getElementById('capaian-view-kumulatif');
+              this.currentCapaianMode = mode;
+
+              [btnBulanan, btnKumulatif].forEach((button, index) => {
+                const isActive = index === (mode === 'bulanan' ? 0 : 1);
+                button.classList.toggle('bg-brand-600', isActive);
+                button.classList.toggle('text-white', isActive);
+                button.classList.toggle('shadow-sm', isActive);
+                button.classList.toggle('bg-slate-100', !isActive);
+                button.classList.toggle('text-slate-600', !isActive);
+                button.classList.toggle('hover:bg-slate-200', !isActive);
+                if (isActive) button.setAttribute('aria-current', 'page');
+                else button.removeAttribute('aria-current');
+              });
+              viewBulanan.classList.toggle('hidden', mode !== 'bulanan');
+              viewKumulatif.classList.toggle('hidden', mode !== 'kumulatif');
+
+              if (mode === 'bulanan') {
+                this.loadEvaluasiMode();
+              } else {
+                this.loadCapaianKumulatif();
+              }
+            },
+
+            async loadCapaianKumulatif() {
+              // Load cumulative achievement data - reuse existing logic
+              const kelas = document.getElementById('eval-filter-kelas').value;
+              const { semester, tahunAjaran } = this.getAcademicParams();
+              try {
+                const res = await this.api(`/api/penilaian?kelas=${encodeURIComponent(kelas)}&semester=${semester}&tahunAjaran=${encodeURIComponent(tahunAjaran)}`);
+                if (res.success) {
+                  this.renderCapaianKumulatif(res);
+                }
+              } catch (e) {
+                this.showToast('Gagal memuat capaian kumulatif', 'error');
         }
       },
+
+            renderCapaianKumulatif(res) {
+              // Render cumulative achievement view
+              const container = document.getElementById('capaian-view-kumulatif');
+              const siswaList = res.siswaList || [];
+              const targetList = res.targetList || [];
+              const penilaian = res.penilaian || [];
+
+              let html = '<div class="overflow-x-auto"><table class="w-full text-left border-collapse text-xs sm:text-sm"><thead><tr class="bg-slate-50 text-slate-600 font-bold border-b border-slate-200"><th class="p-3 text-center w-12">No</th><th class="p-3">Nama Santri</th><th class="p-3">Kelas</th><th class="p-3 text-center">Total Target</th><th class="p-3 text-center">Tuntas</th><th class="p-3 text-center">Persentase</th></tr></thead><tbody class="divide-y divide-slate-100 text-slate-700">';
+
+              siswaList.forEach((siswa, idx) => {
+                const targets = targetList.filter(t => t.kelas === siswa.kelas);
+                const siswaPenilaian = penilaian.filter(p => p.siswaId === siswa.id);
+                const tuntasCount = siswaPenilaian.filter(p => p.status === 'tuntas').length;
+                const totalTargets = targets.length;
+                const percentage = totalTargets > 0 ? Math.round((tuntasCount / totalTargets) * 100) : 0;
+
+                html += `<tr><td class="p-3 text-center">${idx + 1}</td><td class="p-3 font-medium">${siswa.nama}</td><td class="p-3">${siswa.kelas}</td><td class="p-3 text-center">${totalTargets}</td><td class="p-3 text-center">${tuntasCount}</td><td class="p-3 text-center font-bold ${percentage >= 80 ? 'text-emerald-600' : percentage >= 50 ? 'text-amber-600' : 'text-red-600'}">${percentage}%</td></tr>`;
+              });
+
+              html += '</tbody></table></div>';
+              container.innerHTML = html;
+            },
 
       async loadTargetMateri(forceRefresh = false) {
         const kelas = document.getElementById('target-filter-kelas').value;

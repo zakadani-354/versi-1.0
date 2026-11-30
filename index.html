@@ -1035,10 +1035,20 @@
                 <button id="materi-subnav-capaian" onclick="app.setMateriMode('capaian')" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">
                   <i class="fa-solid fa-pen-ruler mr-1"></i> PENCAPAIAN MATERI
                 </button>
+                              <button id="materi-subnav-bulanan" onclick="app.setMateriMode('bulanan')" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">
+                                <i class="fa-solid fa-calendar-check mr-1"></i> PROGRES BULANAN
+                              </button>
                 <button id="materi-subnav-dashboard" onclick="app.setMateriMode('dashboard')" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">
                   <i class="fa-solid fa-chart-line mr-1"></i> DASHBOARD
                 </button>
               </nav>
+
+              <div id="target-view-bulanan" class="hidden space-y-4">
+                <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200">
+                  <h3 class="text-lg font-bold text-slate-800 mb-4">Progres Pembelajaran Bulanan</h3>
+                  <p class="text-sm text-slate-500">Input checklist materi tercapai per siswa per bulan.</p>
+                </div>
+              </div>
 
               <div id="target-view-list" class="space-y-4">
               <!-- 5A. SUB-TAB: DAFTAR TARGET MATERI -->
@@ -4020,6 +4030,75 @@
                 this.showToast('Gagal memuat capaian kumulatif', 'error');
         }
       },
+
+                    async loadBulananMode() {
+                      const kelas = document.getElementById('eval-filter-kelas').value;
+                      const { semester, tahunAjaran } = this.getAcademicParams();
+                      const bulan = this.getEvaluationMonth();
+                      try {
+                        const res = await this.api(`/api/penilaian?kelas=${encodeURIComponent(kelas)}&semester=${semester}&tahunAjaran=${encodeURIComponent(tahunAjaran)}&bulan=${encodeURIComponent(bulan)}`);
+                        if (res.success) {
+                          this.renderBulananView(res);
+                        }
+                      } catch (e) {
+                        this.showToast('Gagal memuat progres bulanan', 'error');
+                      }
+                    },
+
+                          renderBulananView(res) {
+                            const container = document.getElementById('target-view-bulanan');
+                            const siswaList = res.siswaList || [];
+                            const targetList = res.targetList || [];
+                            const penilaian = res.penilaian || [];
+
+                            // Build checklist table
+                                                      let html = '<div class="overflow-x-auto"><table class="w-full text-left border-collapse text-xs sm:text-sm"><thead><tr class="bg-slate-50 text-slate-600 font-bold border-b border-slate-200"><th class="p-3 text-center w-12">No</th><th class="p-3">Nama Santri</th><th class="p-3">Kelas</th>';
+
+                            // Add target columns
+                            targetList.forEach((t, ti) => {
+                              html += `<th class="p-3 text-center w-24">${t.judul}</th>`;
+                            });
+                            html += `</tr></thead><tbody class="divide-y divide-slate-100 text-slate-700">`;
+
+                            siswaList.forEach((s, si) => {
+                              const sPen = penilaian.filter(p => p.siswaId === s.id);
+
+                              html += `<tr><td class="p-3 text-center">${si + 1}</td><td class="p-3 font-medium">${s.nama}</td><td class="p-3">${s.kelas}</td>`;
+
+                              targetList.forEach(t => {
+                                const p = sPen.find(x => x.targetId === t.id);
+                                const status = p ? p.status : 'Belum';
+                                const catatan = p ? (p.catatan || '') : '';
+                                                          html += `<td class="p-3 text-center"><select class="text-xs font-bold rounded w-full px-2 py-1 border border-slate-200" onchange="app.saveBulananStatus(${s.id}, ${t.id}, this.value, '${catatan}')">
+                                  <option value="Belum" ${status === 'Belum' ? 'selected' : ''}>Belum</option>
+                                  <option value="Sedang Proses" ${status === 'Sedang Proses' ? 'selected' : ''}>Sedang Proses</option>
+                                  <option value="Tuntas" ${status === 'Tuntas' ? 'selected' : ''}>Tuntas</option>
+                                </select></td>`;
+                              });
+                              html += `</tr>`;
+                            });
+
+                            html += `</tbody></table></div>`;
+                            container.innerHTML = html;
+                          },
+
+                          async saveBulananStatus(siswaId, targetId, status, catatan) {
+                            try {
+                              await this.api(`/api/penilaian`, 'POST', {
+                                siswaId,
+                                targetId,
+                                status,
+                                catatan,
+                                bulan: this.getEvaluationMonth(),
+                                semester: this.getAcademicParams().semester,
+                                tahunAjaran: this.getAcademicParams().tahunAjaran
+                              }, true);
+                              this.showToast('Data berhasil disimpan', 'success');
+                              this.loadBulananMode(); // Refresh view
+                            } catch (e) {
+                              this.showToast('Gagal menyimpan data: ' + e.message, 'error');
+                            }
+                          },
 
             renderCapaianKumulatif(res) {
               // Render cumulative achievement view

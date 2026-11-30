@@ -1326,7 +1326,19 @@
                     </select>
                     <label for="materi-dashboard-filter-bulan" class="text-xs font-bold text-slate-600">Bulan:</label>
                     <select id="materi-dashboard-filter-bulan" onchange="app.loadMateriDashboard()" class="text-xs font-semibold bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 outline-none focus:ring-2 focus:ring-brand-500">
-                      <option value="ALL">Semua Bulan</option>
+                      <option value="ALL" selected>Semua Bulan</option>
+                      <option value="01">Januari</option>
+                      <option value="02">Februari</option>
+                      <option value="03">Maret</option>
+                      <option value="04">April</option>
+                      <option value="05">Mei</option>
+                      <option value="06">Juni</option>
+                      <option value="07">Juli</option>
+                      <option value="08">Agustus</option>
+                      <option value="09">September</option>
+                      <option value="10">Oktober</option>
+                      <option value="11">November</option>
+                      <option value="12">Desember</option>
                     </select>
                   </div>
                   <p id="materi-dashboard-period" class="text-xs text-slate-500 mt-2">Ringkasan pencapaian sesuai filter</p>
@@ -4310,15 +4322,19 @@
 
       async loadMateriDashboard() {
         const { semester, tahunAjaran } = this.getAcademicParams();
-        const bulan = this.getEvaluationMonth('materi-dashboard-bulan');
-        const requestKey = JSON.stringify({ semester, tahunAjaran, bulan });
+        // Baca bulan dari select filter (bukan dari getEvaluationMonth)
+        const bulanSelect = document.getElementById('materi-dashboard-filter-bulan');
+        const selectedBulan = bulanSelect ? bulanSelect.value : 'ALL';
+        // Jika "Semua Bulan", kirim parameter bulan kosong agar API mengembalikan semua data
+        const apiBulan = selectedBulan === 'ALL' ? '' : selectedBulan;
+        const requestKey = JSON.stringify({ semester, tahunAjaran, bulan: selectedBulan });
         this.materiDashboardRequestKey = requestKey;
         try {
-          const res = await this.api(`/api/penilaian?kelas=ALL&semester=${semester}&tahunAjaran=${encodeURIComponent(tahunAjaran)}&bulan=${encodeURIComponent(bulan)}`);
+          const res = await this.api(`/api/penilaian?kelas=ALL&semester=${semester}&tahunAjaran=${encodeURIComponent(tahunAjaran)}&bulan=${encodeURIComponent(apiBulan)}`);
           if (this.materiDashboardRequestKey !== requestKey) return;
           if (!res.success) throw new Error(res.message || 'Respons data dashboard tidak valid');
           await this.loadLibrary('chart');
-          if (this.materiDashboardRequestKey === requestKey) this.renderMateriDashboard(res, tahunAjaran, semester, bulan);
+          if (this.materiDashboardRequestKey === requestKey) this.renderMateriDashboard(res, tahunAjaran, semester, apiBulan);
         } catch (error) {
           this.showToast(error.message || 'Gagal memuat dashboard materi', 'error');
         }

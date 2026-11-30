@@ -1035,20 +1035,10 @@
                 <button id="materi-subnav-capaian" onclick="app.setMateriMode('capaian')" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">
                   <i class="fa-solid fa-pen-ruler mr-1"></i> PENCAPAIAN MATERI
                 </button>
-                              <button id="materi-subnav-bulanan" onclick="app.setMateriMode('bulanan')" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">
-                                <i class="fa-solid fa-calendar-check mr-1"></i> PROGRES BULANAN
-                              </button>
                 <button id="materi-subnav-dashboard" onclick="app.setMateriMode('dashboard')" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">
                   <i class="fa-solid fa-chart-line mr-1"></i> DASHBOARD
                 </button>
               </nav>
-
-              <div id="target-view-bulanan" class="hidden space-y-4">
-                <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200">
-                  <h3 class="text-lg font-bold text-slate-800 mb-4">Progres Pembelajaran Bulanan</h3>
-                  <p class="text-sm text-slate-500">Input checklist materi tercapai per siswa per bulan.</p>
-                </div>
-              </div>
 
               <div id="target-view-list" class="space-y-4">
               <!-- 5A. SUB-TAB: DAFTAR TARGET MATERI -->
@@ -1122,6 +1112,42 @@
           </nav>
 
           <div id="capaian-view-bulanan" class="space-y-4">
+            <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200">
+              <div class="flex flex-wrap items-end justify-between gap-3">
+                <div>
+                  <h3 class="text-lg font-bold text-slate-800">Progres Pembelajaran Bulanan</h3>
+                  <p class="text-sm text-slate-500 mt-1">Pilih materi yang dicapai setiap santri pada bulan terpilih.</p>
+                </div>
+                <div class="flex flex-wrap items-center gap-2 no-print">
+                  <label for="monthly-filter-kelas" class="text-xs font-bold text-slate-600">Kelas:</label>
+                  <select id="monthly-filter-kelas" onchange="app.loadBulananMode()" class="text-xs font-semibold bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 outline-none focus:ring-2 focus:ring-brand-500">
+                    <option value="ALL">Semua Kelas</option>
+                  </select>
+                  <label for="monthly-filter-bulan" class="text-xs font-bold text-slate-600">Bulan:</label>
+                  <input type="month" id="monthly-filter-bulan" aria-label="Bulan progres pembelajaran" onchange="app.loadBulananMode()" class="text-xs font-bold bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 outline-none focus:ring-2 focus:ring-brand-500">
+                  <button onclick="app.saveBulananProgress()" class="px-3.5 py-2 bg-brand-600 hover:bg-brand-700 text-white rounded-xl text-xs font-bold flex items-center gap-1.5 shadow-sm transition">
+                    <i class="fa-solid fa-floppy-disk"></i> Simpan Checklist
+                  </button>
+                  <button onclick="app.exportBulanan()" class="px-3.5 py-2 bg-emerald-100 hover:bg-emerald-200 text-emerald-800 rounded-xl text-xs font-bold flex items-center gap-1.5 transition">
+                    <i class="fa-solid fa-image"></i> Ekspor Gambar
+                  </button>
+                </div>
+              </div>
+            </div>
+            <div id="monthly-checklist-container" class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+              <div class="p-6 text-center text-sm text-slate-400">Pilih kelas dan bulan untuk memuat checklist materi.</div>
+            </div>
+            <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200">
+              <h4 class="text-sm font-bold text-slate-800 mb-2">Materi Tercapai pada Bulan Terpilih</h4>
+              <div id="monthly-achievement-list" class="text-sm text-slate-500">Belum ada materi tercapai.</div>
+            </div>
+          </div>
+
+          <div id="capaian-view-kumulatif" class="hidden space-y-4">
+          <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200">
+            <h3 class="text-lg font-bold text-slate-800">Capaian Pembelajaran Kumulatif</h3>
+            <p class="text-sm text-slate-500 mt-1">Ringkasan capaian keseluruhan hingga bulan yang dipilih.</p>
+          </div>
           <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 flex flex-col gap-3 no-print">
             <div class="flex flex-wrap items-center justify-between gap-3">
               <div class="flex flex-wrap items-center gap-2 min-w-0 max-w-full">
@@ -1150,9 +1176,6 @@
               <button onclick="app.shareCapaianVisualization()" class="px-3 py-2 bg-emerald-100 hover:bg-emerald-200 text-emerald-800 rounded-xl text-xs font-bold flex items-center gap-1.5 transition">
                 <i class="fa-solid fa-share-nodes"></i> Bagikan
               </button>
-              <button onclick="app.exportBulanan()" class="px-3 py-2 bg-emerald-100 hover:bg-emerald-200 text-emerald-800 rounded-xl text-xs font-bold flex items-center gap-1.5 transition">
-                <i class="fa-solid fa-image"></i> Ekspor Gambar
-              </button>
             </div>
           </div>
 
@@ -1176,7 +1199,7 @@
             <div id="capaian-print-content" class="hidden">
               <div id="capaian-print-page-tuntas" class="capaian-print-page">
                 <div class="text-center border-b-2 border-slate-800 pb-3 mb-4">
-                  <h2 class="text-lg font-black uppercase">LAPORAN PENCAPAIAN MATERI BULANAN</h2>
+                  <h2 class="text-lg font-black uppercase">LAPORAN CAPAIAN PEMBELAJARAN KUMULATIF</h2>
                   <p class="text-base font-bold uppercase">TPQ BAITUSSALAM HUDA MANSURIN</p>
                   <p id="capaian-print-period" class="text-sm uppercase">BULAN : - | SEMESTER : - | TAHUN AJARAN : -</p>
                 </div>
@@ -1202,7 +1225,7 @@
               </div>
               <div id="capaian-print-page-belum-tuntas" class="capaian-print-page">
                 <div class="text-center border-b-2 border-slate-800 pb-2 mb-3">
-                  <h2 class="text-base font-black uppercase">LAPORAN PENCAPAIAN MATERI BULANAN</h2>
+                  <h2 class="text-base font-black uppercase">LAPORAN CAPAIAN PEMBELAJARAN KUMULATIF</h2>
                   <p id="capaian-print-student-page2" class="text-xs font-bold uppercase"></p>
                   <p id="capaian-print-student-meta-page2" class="text-xs uppercase"></p>
                   <p id="capaian-print-period-page2" class="text-xs uppercase"></p>
@@ -1219,8 +1242,8 @@
                 <canvas id="chart-capaian-santri"></canvas>
               </div>
               <div>
-                <h4 class="text-xs font-black uppercase text-slate-700 border-b border-slate-200 pb-2 mb-1">Materi Tuntas Bulan Ini</h4>
-                <p class="text-[10px] text-slate-400 mb-1">Menampilkan materi yang baru tuntas pada bulan terpilih.</p>
+                <h4 class="text-xs font-black uppercase text-slate-700 border-b border-slate-200 pb-2 mb-1">Materi Tuntas pada Periode Terpilih</h4>
+                <p class="text-[10px] text-slate-400 mb-1">Materi yang baru tuntas pada bulan terpilih.</p>
                 <div id="eval-target-summary" class="h-56 overflow-y-auto overscroll-contain divide-y divide-slate-100 pr-1"></div>
               </div>
             </div>
@@ -1239,9 +1262,6 @@
               </button>
               <button onclick="app.printCapaianVisualization()" class="justify-center px-1 py-2 bg-slate-800 hover:bg-slate-900 text-white rounded-xl text-[11px] font-bold flex items-center gap-1 transition">
                 <i class="fa-solid fa-file-pdf"></i> Ekspor Pdf
-              </button>
-              <button onclick="app.exportBulanan()" class="justify-center px-1 py-2 bg-emerald-100 hover:bg-emerald-200 text-emerald-800 rounded-xl text-[11px] font-bold flex items-center gap-1 shadow-sm transition active:scale-95">
-                <i class="fa-solid fa-image"></i> Ekspor
               </button>
             </div>
           </div>
@@ -1266,12 +1286,6 @@
             </div>
           </div>
 
-          <div id="capaian-view-kumulatif" class="hidden space-y-4">
-            <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200">
-              <h3 class="text-lg font-bold text-slate-800 mb-4">Capaian Pembelajaran Kumulatif</h3>
-              <p class="text-sm text-slate-500">Menampilkan pencapaian materi keseluruhan siswa (seperti tampilan sebelumnya).</p>
-              <!-- Existing cumulative achievement content will be rendered here -->
-            </div>
           </div>
         </div>
       </section>
@@ -1285,75 +1299,28 @@
                     <i class="fa-solid fa-chart-line text-brand-600"></i>
                     <span>Dashboard Materi</span>
                   </h2>
-                  <p class="text-xs text-slate-500">Ringkasan pencapaian materi per kelas dan kategori</p>
-                
-                  <!-- Dashboard content will be rendered by loadDashboard() -->
-                  <div id="dashboard-print-summary" class="mt-4 text-sm text-slate-500">
-                      Ringkasan pencapaian materi per kelas dan kategori
+                  <div class="mt-3 flex flex-wrap items-center gap-2">
+                    <label for="materi-dashboard-bulan" class="text-xs font-bold text-slate-600">Periode progres:</label>
+                    <input type="month" id="materi-dashboard-bulan" aria-label="Bulan dashboard materi" onchange="app.loadMateriDashboard()" class="text-xs font-bold bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 outline-none focus:ring-2 focus:ring-brand-500">
                   </div>
-                
-                  <!-- Chart containers -->
-                  <div class="space-y-4">
-                      <div class="bg-white p-3 rounded-2xl shadow-sm border border-slate-200">
-                          <h3 class="text-sm font-bold text-slate-800 mb-2">Ringkasan Pencapaian</h3>
-                          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                              <div class="bg-white p-3 rounded-md shadow-sm">
-                                  <div class="text-2xl font-bold text-brand-600">${this.dashboardData?.ringkasan?.totalSiswa || 0}</div>
-                                  <div class="text-sm text-slate-600">Total Siswa</div>
-                              </div>
-                              <div class="bg-white p-3 rounded-md shadow-sm">
-                                  <div class="text-2xl font-bold text-brand-600">${this.dashboardData?.ringkasan?.persenHadir || 0}%</div>
-                                  <div class="text-sm text-slate-600">Persen Hadir</div>
-                              </div>
-                              <div class="bg-white p-3 rounded-md shadow-sm">
-                                  <div class="text-2xl font-bold text-brand-600">${this.dashboardData?.ringkasan?.persenTargetGlobal || 0}%</div>
-                                  <div class="text-sm text-slate-600">Persen Target</div>
-                              </div>
-                              <div class="bg-white p-3 rounded-md shadow-sm">
-                                  <div class="text-2xl font-bold text-brand-600">${this.dashboardData?.ringkasan?.totalPresensiRecord || 0}</div>
-                                  <div class="text-sm text-slate-600">Total Presensi</div>
-                              </div>
-                          </div>
-                      </div>
+                  <p id="materi-dashboard-period" class="text-xs text-slate-500">Ringkasan pencapaian kumulatif per kelas</p>
+                  <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 mt-4">
+                    <div class="rounded-xl bg-slate-50 p-3"><div id="materi-dashboard-total-siswa" class="text-2xl font-black text-brand-600">0</div><div class="text-xs text-slate-500">Santri</div></div>
+                    <div class="rounded-xl bg-slate-50 p-3"><div id="materi-dashboard-total-target" class="text-2xl font-black text-brand-600">0</div><div class="text-xs text-slate-500">Target Materi</div></div>
+                    <div class="rounded-xl bg-slate-50 p-3"><div id="materi-dashboard-total-tuntas" class="text-2xl font-black text-emerald-600">0</div><div class="text-xs text-slate-500">Capaian Tuntas</div></div>
+                    <div class="rounded-xl bg-slate-50 p-3"><div id="materi-dashboard-percent" class="text-2xl font-black text-brand-600">0%</div><div class="text-xs text-slate-500">Persentase Keseluruhan</div></div>
                   </div>
-                
-                  <div class="space-y-4">
-                      <div class="bg-white p-3 rounded-2xl shadow-sm border border-slate-200">
-                          <h3 class="text-sm font-bold text-slate-800 mb-2">Diagram Batang - Pencapaian</h3>
-                          <canvas id="chart-batang-presensi" class="w-full"></canvas>
-                      </div>
-                  </div>
-                
-                  <div class="space-y-4">
-                      <div class="bg-white p-3 rounded-2xl shadow-sm border border-slate-200">
-                          <h3 class="text-sm font-bold text-slate-800 mb-2">Diagram Pie - Persentase Target</h3>
-                          <canvas id="chart-pie-target" class="w-full"></canvas>
-                      </div>
-                  </div>
-                
-                  <div class="space-y-4">
-                      <div class="bg-white p-3 rounded-2xl shadow-sm border border-slate-200">
-                          <h3 class="text-sm font-bold text-slate-800 mb-2">Tabel Per Siswa</h3>
-                          <div class="overflow-x-auto">
-                              <select id="dash-filter-siswa" class="w-full mb-2">
-                                  <option value="">Semua Santri</option>
-                              </select>
-                              <table class="w-full text-left border-collapse text-xs sm:text-sm">
-                                  <thead>
-                                      <tr class="bg-slate-50 text-slate-600 font-bold">
-                                          <th class="p-3">Nama Santri</th>
-                                          <th class="p-3">Kelas</th>
-                                          <th class="p-3">Target</th>
-                                          <th class="p-3">Tuntas</th>
-                                          <th class="p-3">Persentase</th>
-                                      </tr>
-                                  </thead>
-                                  <tbody class="divide-y divide-slate-100 text-slate-700">
-                                      <!-- Data siswa dirender lewat JS -->
-                                  </tbody>
-                              </table>
-                          </div>
-                      </div>
+                </div>
+                <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200">
+                  <h3 class="text-sm font-bold text-slate-800 mb-3">Persentase Pencapaian per Kelas</h3>
+                  <div class="relative h-72"><canvas id="chart-materi-per-kelas"></canvas></div>
+                </div>
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                  <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                      <thead><tr class="bg-slate-50 text-slate-600 font-bold"><th class="p-3">Kelas</th><th class="p-3 text-center">Santri</th><th class="p-3 text-center">Target Maksimal</th><th class="p-3 text-center">Tuntas</th><th class="p-3 text-center">Pencapaian</th></tr></thead>
+                      <tbody id="materi-dashboard-class-table" class="divide-y divide-slate-100 text-slate-700"></tbody>
+                    </table>
                   </div>
                 </div>
               </section>
@@ -2259,6 +2226,7 @@
       currentTab: 'dashboard',
       currentTargetSection: 'materi',
       currentCurriculumMode: 'list',
+      currentCapaianMode: 'bulanan',
       currentTargetMode: 'list',
       dashboardData: null,
       jurnalList: [],
@@ -2277,6 +2245,9 @@
       currentEvaluationData: null,
       currentEvaluationDataKey: '',
       evaluationStudentLoadVersion: 0,
+      monthlyProgressData: null,
+      monthlyProgressRequestKey: '',
+      materiDashboardRequestKey: '',
       raporKategoriList: [],
       guruList: [],
       parsedImportSiswa: [],
@@ -2285,7 +2256,8 @@
         batang: null,
         pie: null,
         capaian: null,
-        capaianPrint: null
+        capaianPrint: null,
+        materiKelas: null
       },
       raporListLoadVersion: 0,
       raporValueLoadVersion: 0,
@@ -2413,6 +2385,7 @@
         fill('siswa-filter-kelas', this.meta.kelasList, 'Semua Kelas');
         fill('target-filter-kelas', this.meta.kelasList, 'Semua Kelas');
         fill('eval-filter-kelas', this.meta.kelasList, 'Semua Kelas');
+        fill('monthly-filter-kelas', this.meta.kelasList, 'Semua Kelas');
         fill('rapor-filter-kelas', this.meta.kelasList, 'Semua Kelas');
         fill('modal-jurnal-kelas', this.meta.kelasList);
         fill('modal-siswa-kelas', this.meta.kelasList);
@@ -2680,8 +2653,8 @@
         return { semester, tahunAjaran };
       },
 
-      getEvaluationMonth() {
-        const monthInput = document.getElementById('eval-filter-bulan');
+      getEvaluationMonth(inputId = 'eval-filter-bulan') {
+        const monthInput = document.getElementById(inputId);
         const { semester, tahunAjaran } = this.getAcademicParams();
         const [startYear, endYear] = tahunAjaran.split('-').map(Number);
         const minMonth = semester === '2' ? `${endYear}-01` : `${startYear}-07`;
@@ -2703,7 +2676,7 @@
           this.currentTargetMode = 'rapor';
           this.loadNilaiRaporMode();
         } else {
-          this.setTargetMode(this.currentCurriculumMode || 'list');
+          this.setMateriMode(this.currentCurriculumMode || 'list');
         }
       },
 
@@ -3943,26 +3916,24 @@
           this.currentTargetMode = 'rapor';
           this.loadNilaiRaporMode();
         } else {
-          this.setTargetMode(this.currentCurriculumMode || 'list');
+          this.setMateriMode(this.currentCurriculumMode || 'list');
         }
       },
 
       setMateriMode(mode) {
-                    if (!['list', 'capaian', 'dashboard', 'bulanan'].includes(mode)) mode = 'list';
-              const btnList = document.getElementById('materi-subnav-list');
-              const btnCapaian = document.getElementById('materi-subnav-capaian');
-              const btnDashboard = document.getElementById('materi-subnav-dashboard');
-                    const btnBulanan = document.getElementById('materi-subnav-bulanan');
+        if (!['list', 'capaian', 'dashboard'].includes(mode)) mode = 'list';
+        const btnList = document.getElementById('materi-subnav-list');
+        const btnCapaian = document.getElementById('materi-subnav-capaian');
+        const btnDashboard = document.getElementById('materi-subnav-dashboard');
         const viewList = document.getElementById('target-view-list');
         const viewCapaian = document.getElementById('target-view-capaian');
-              const viewDashboard = document.getElementById('target-view-dashboard');
-                    const viewBulanan = document.getElementById('target-view-bulanan');
+        const viewDashboard = document.getElementById('target-view-dashboard');
         this.currentTargetSection = 'materi';
         this.currentCurriculumMode = mode;
         this.currentTargetMode = mode;
 
-                    [btnList, btnCapaian, btnDashboard, btnBulanan].forEach((button, index) => {
-                      const isActive = index === (mode === 'list' ? 0 : mode === 'capaian' ? 1 : mode === 'dashboard' ? 2 : 3);
+        [btnList, btnCapaian, btnDashboard].forEach((button, index) => {
+          const isActive = index === (mode === 'list' ? 0 : mode === 'capaian' ? 1 : 2);
           button.classList.toggle('bg-brand-600', isActive);
           button.classList.toggle('text-white', isActive);
           button.classList.toggle('shadow-sm', isActive);
@@ -3974,154 +3945,297 @@
         });
         viewList.classList.toggle('hidden', mode !== 'list');
         viewCapaian.classList.toggle('hidden', mode !== 'capaian');
-              viewDashboard.classList.toggle('hidden', mode !== 'dashboard');
-                    viewBulanan.classList.toggle('hidden', mode !== 'bulanan');
+        viewDashboard.classList.toggle('hidden', mode !== 'dashboard');
 
         if (mode === 'list') {
           this.loadTargetMateri();
-              } else if (mode === 'capaian') {
-          this.loadEvaluasiMode();
-              } else if (mode === 'dashboard') {
-                this.loadDashboard();
-                    } else if (mode === 'bulanan') {
-                      this.loadBulananMode();
-              }
-            },
-
-            setCapaianMode(mode) {
-              if (!['bulanan', 'kumulatif'].includes(mode)) mode = 'bulanan';
-              const btnBulanan = document.getElementById('capaian-subnav-bulanan');
-              const btnKumulatif = document.getElementById('capaian-subnav-kumulatif');
-              const viewBulanan = document.getElementById('capaian-view-bulanan');
-              const viewKumulatif = document.getElementById('capaian-view-kumulatif');
-              this.currentCapaianMode = mode;
-
-              [btnBulanan, btnKumulatif].forEach((button, index) => {
-                const isActive = index === (mode === 'bulanan' ? 0 : 1);
-                button.classList.toggle('bg-brand-600', isActive);
-                button.classList.toggle('text-white', isActive);
-                button.classList.toggle('shadow-sm', isActive);
-                button.classList.toggle('bg-slate-100', !isActive);
-                button.classList.toggle('text-slate-600', !isActive);
-                button.classList.toggle('hover:bg-slate-200', !isActive);
-                if (isActive) button.setAttribute('aria-current', 'page');
-                else button.removeAttribute('aria-current');
-              });
-              viewBulanan.classList.toggle('hidden', mode !== 'bulanan');
-              viewKumulatif.classList.toggle('hidden', mode !== 'kumulatif');
-
-              if (mode === 'bulanan') {
-                this.loadEvaluasiMode();
-              } else {
-                this.loadCapaianKumulatif();
-              }
-            },
-
-            async loadCapaianKumulatif() {
-              // Load cumulative achievement data - reuse existing logic
-              const kelas = document.getElementById('eval-filter-kelas').value;
-              const { semester, tahunAjaran } = this.getAcademicParams();
-              try {
-                const res = await this.api(`/api/penilaian?kelas=${encodeURIComponent(kelas)}&semester=${semester}&tahunAjaran=${encodeURIComponent(tahunAjaran)}`);
-                if (res.success) {
-                  this.renderCapaianKumulatif(res);
-                }
-              } catch (e) {
-                this.showToast('Gagal memuat capaian kumulatif', 'error');
+        } else if (mode === 'capaian') {
+          this.setCapaianMode(this.currentCapaianMode || 'bulanan');
+        } else {
+          this.loadMateriDashboard();
         }
       },
 
-                    async loadBulananMode() {
-                      const kelas = document.getElementById('eval-filter-kelas').value;
-                      const { semester, tahunAjaran } = this.getAcademicParams();
-                      const bulan = this.getEvaluationMonth();
-                      try {
-                        const res = await this.api(`/api/penilaian?kelas=${encodeURIComponent(kelas)}&semester=${semester}&tahunAjaran=${encodeURIComponent(tahunAjaran)}&bulan=${encodeURIComponent(bulan)}`);
-                        if (res.success) {
-                          this.renderBulananView(res);
-                        }
-                      } catch (e) {
-                        this.showToast('Gagal memuat progres bulanan', 'error');
-                      }
-                    },
+      setCapaianMode(mode) {
+        if (!['bulanan', 'kumulatif'].includes(mode)) mode = 'bulanan';
+        const btnBulanan = document.getElementById('capaian-subnav-bulanan');
+        const btnKumulatif = document.getElementById('capaian-subnav-kumulatif');
+        const viewBulanan = document.getElementById('capaian-view-bulanan');
+        const viewKumulatif = document.getElementById('capaian-view-kumulatif');
+        this.currentCapaianMode = mode;
 
-                          renderBulananView(res) {
-                            const container = document.getElementById('target-view-bulanan');
-                            const siswaList = res.siswaList || [];
-                            const targetList = res.targetList || [];
-                            const penilaian = res.penilaian || [];
+        [btnBulanan, btnKumulatif].forEach((button, index) => {
+          const isActive = index === (mode === 'bulanan' ? 0 : 1);
+          button.classList.toggle('bg-brand-600', isActive);
+          button.classList.toggle('text-white', isActive);
+          button.classList.toggle('shadow-sm', isActive);
+          button.classList.toggle('bg-slate-100', !isActive);
+          button.classList.toggle('text-slate-600', !isActive);
+          button.classList.toggle('hover:bg-slate-200', !isActive);
+          if (isActive) button.setAttribute('aria-current', 'page');
+          else button.removeAttribute('aria-current');
+        });
+        viewBulanan.classList.toggle('hidden', mode !== 'bulanan');
+        viewKumulatif.classList.toggle('hidden', mode !== 'kumulatif');
 
-                            // Build checklist table
-                                                      let html = '<div class="overflow-x-auto"><table class="w-full text-left border-collapse text-xs sm:text-sm"><thead><tr class="bg-slate-50 text-slate-600 font-bold border-b border-slate-200"><th class="p-3 text-center w-12">No</th><th class="p-3">Nama Santri</th><th class="p-3">Kelas</th>';
+        if (mode === 'bulanan') this.loadBulananMode();
+        else this.loadCapaianKumulatif();
+      },
 
-                            // Add target columns
-                            targetList.forEach((t, ti) => {
-                              html += `<th class="p-3 text-center w-24">${t.judul}</th>`;
-                            });
-                            html += `</tr></thead><tbody class="divide-y divide-slate-100 text-slate-700">`;
+      async loadCapaianKumulatif() {
+        await this.loadEvaluasiMode();
+      },
 
-                            siswaList.forEach((s, si) => {
-                              const sPen = penilaian.filter(p => p.siswaId === s.id);
+      async loadBulananMode() {
+        const classFilter = document.getElementById('monthly-filter-kelas');
+        const isGuru = this.currentUser?.role === 'guru';
+        classFilter.previousElementSibling.classList.toggle('hidden', isGuru);
+        classFilter.classList.toggle('hidden', isGuru);
+        const kelas = isGuru ? this.currentUser.kelas : classFilter.value;
+        if (isGuru) classFilter.value = kelas;
+        const { semester, tahunAjaran } = this.getAcademicParams();
+        const bulan = this.getEvaluationMonth('monthly-filter-bulan');
+        const requestKey = JSON.stringify({ kelas, semester, tahunAjaran, bulan });
+        this.monthlyProgressRequestKey = requestKey;
+        this.monthlyProgressData = null;
+        const container = document.getElementById('monthly-checklist-container');
+        container.innerHTML = '<div class="p-6 text-center text-sm text-slate-400"><i class="fa-solid fa-circle-notch fa-spin mr-2"></i>Memuat checklist materi...</div>';
+        document.getElementById('monthly-achievement-list').textContent = 'Memuat daftar capaian...';
 
-                              html += `<tr><td class="p-3 text-center">${si + 1}</td><td class="p-3 font-medium">${s.nama}</td><td class="p-3">${s.kelas}</td>`;
+        try {
+          const res = await this.api(`/api/penilaian?kelas=${encodeURIComponent(kelas)}&semester=${semester}&tahunAjaran=${encodeURIComponent(tahunAjaran)}&bulan=${encodeURIComponent(bulan)}`);
+          if (this.monthlyProgressRequestKey !== requestKey) return;
+          if (!res.success) throw new Error(res.message || 'Respons data progres bulanan tidak valid');
+          this.renderBulananView(res, bulan, kelas);
+        } catch (error) {
+          if (this.monthlyProgressRequestKey === requestKey) {
+            container.innerHTML = '<div class="p-6 text-center text-sm text-red-500">Gagal memuat checklist materi.</div>';
+            document.getElementById('monthly-achievement-list').textContent = 'Daftar capaian gagal dimuat.';
+            this.showToast(error.message || 'Gagal memuat progres bulanan', 'error');
+          }
+        }
+      },
 
-                              targetList.forEach(t => {
-                                const p = sPen.find(x => x.targetId === t.id);
-                                const status = p ? p.status : 'Belum';
-                                const catatan = p ? (p.catatan || '') : '';
-                                                          html += `<td class="p-3 text-center"><select class="text-xs font-bold rounded w-full px-2 py-1 border border-slate-200" onchange="app.saveBulananStatus(${s.id}, ${t.id}, this.value, '${catatan}')">
-                                  <option value="Belum" ${status === 'Belum' ? 'selected' : ''}>Belum</option>
-                                  <option value="Sedang Proses" ${status === 'Sedang Proses' ? 'selected' : ''}>Sedang Proses</option>
-                                  <option value="Tuntas" ${status === 'Tuntas' ? 'selected' : ''}>Tuntas</option>
-                                </select></td>`;
-                              });
-                              html += `</tr>`;
-                            });
+      renderBulananView(res, bulan, kelas) {
+        const container = document.getElementById('monthly-checklist-container');
+        const siswaList = res.siswaList || [];
+        const targetList = res.targetList || [];
+        const monthRecords = (res.penilaian || []).filter(record =>
+          (record.bulan || record.tanggal?.slice(0, 7) || '') === bulan
+        );
+        this.monthlyProgressData = { siswaList, targetList, monthRecords, bulan, kelas };
 
-                            html += `</tbody></table></div>`;
-                            container.innerHTML = html;
-                          },
+        if (!siswaList.length) {
+          container.innerHTML = '<div class="p-6 text-center text-sm text-slate-400">Tidak ada santri pada kelas ini.</div>';
+          this.updateBulananAchievementList();
+          return;
+        }
+        if (!targetList.length) {
+          container.innerHTML = '<div class="p-6 text-center text-sm text-slate-400">Belum ada target materi pada semester dan tahun ajaran ini.</div>';
+          this.updateBulananAchievementList();
+          return;
+        }
 
-                          async saveBulananStatus(siswaId, targetId, status, catatan) {
-                            try {
-                              await this.api(`/api/penilaian`, 'POST', {
-                                siswaId,
-                                targetId,
-                                status,
-                                catatan,
-                                bulan: this.getEvaluationMonth(),
-                                semester: this.getAcademicParams().semester,
-                                tahunAjaran: this.getAcademicParams().tahunAjaran
-                              }, true);
-                              this.showToast('Data berhasil disimpan', 'success');
-                              this.loadBulananMode(); // Refresh view
-                            } catch (e) {
-                              this.showToast('Gagal menyimpan data: ' + e.message, 'error');
-                            }
-                          },
+        const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, char => ({
+          '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+        })[char]);
+        const headers = targetList.map(target => `
+          <th class="p-3 min-w-36 text-center">
+            <span class="block">${escapeHtml(target.judul)}</span>
+            <span class="block mt-1 text-[10px] font-medium text-slate-400">${escapeHtml(target.kategori)}</span>
+          </th>`).join('');
+        const rows = siswaList.map((siswa, index) => {
+          const classTargets = new Set(targetList.filter(target => target.kelas === siswa.kelas).map(target => String(target.id)));
+          const cells = targetList.map(target => {
+            if (!classTargets.has(String(target.id))) return '<td class="p-3 text-center text-slate-300">-</td>';
+            const checked = monthRecords.some(record =>
+              String(record.siswaId) === String(siswa.id) &&
+              String(record.targetId) === String(target.id) &&
+              String(record.status).toLowerCase() === 'tuntas'
+            );
+            return `<td class="p-3 text-center"><input type="checkbox" class="monthly-target-check h-5 w-5 rounded text-brand-600 focus:ring-brand-500" aria-label="${escapeHtml(target.judul)} - ${escapeHtml(siswa.nama)}" data-monthly-target="${escapeHtml(target.id)}" ${checked ? 'checked' : ''}></td>`;
+          }).join('');
+          return `<tr data-monthly-student-id="${escapeHtml(siswa.id)}" class="hover:bg-slate-50">
+            <td class="p-3 text-center">${index + 1}</td>
+            <td class="p-3 font-semibold whitespace-nowrap">${escapeHtml(siswa.nama)}</td>
+            <td class="p-3 whitespace-nowrap">${escapeHtml(siswa.kelompok || '-')}</td>
+            <td class="p-3 whitespace-nowrap">${escapeHtml(siswa.kelas || '-')}</td>${cells}
+          </tr>`;
+        }).join('');
 
-            renderCapaianKumulatif(res) {
-              // Render cumulative achievement view
-              const container = document.getElementById('capaian-view-kumulatif');
-              const siswaList = res.siswaList || [];
-              const targetList = res.targetList || [];
-              const penilaian = res.penilaian || [];
+        container.innerHTML = `<div class="overflow-x-auto"><table class="w-full text-left border-collapse text-xs sm:text-sm">
+          <thead><tr class="bg-slate-50 text-slate-600 font-bold border-b border-slate-200">
+            <th class="p-3 text-center">No</th><th class="p-3">Nama Santri</th><th class="p-3">Kelompok</th><th class="p-3">Kelas</th>${headers}
+          </tr></thead><tbody class="divide-y divide-slate-100 text-slate-700">${rows}</tbody>
+        </table></div>`;
+        container.querySelectorAll('.monthly-target-check').forEach(input =>
+          input.addEventListener('change', () => this.updateBulananAchievementList())
+        );
+        this.updateBulananAchievementList();
+      },
 
-              let html = '<div class="overflow-x-auto"><table class="w-full text-left border-collapse text-xs sm:text-sm"><thead><tr class="bg-slate-50 text-slate-600 font-bold border-b border-slate-200"><th class="p-3 text-center w-12">No</th><th class="p-3">Nama Santri</th><th class="p-3">Kelas</th><th class="p-3 text-center">Total Target</th><th class="p-3 text-center">Tuntas</th><th class="p-3 text-center">Persentase</th></tr></thead><tbody class="divide-y divide-slate-100 text-slate-700">';
+      updateBulananAchievementList() {
+        const summary = document.getElementById('monthly-achievement-list');
+        const data = this.monthlyProgressData;
+        if (!summary || !data) return;
+        const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, char => ({
+          '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+        })[char]);
+        const checkedByStudent = new Map();
+        document.querySelectorAll('#monthly-checklist-container tr[data-monthly-student-id]').forEach(row => {
+          const studentId = row.dataset.monthlyStudentId;
+          const student = data.siswaList.find(item => String(item.id) === studentId);
+          const completedTargets = [...row.querySelectorAll('.monthly-target-check:checked')].map(input =>
+            data.targetList.find(target => String(target.id) === input.dataset.monthlyTarget)
+          ).filter(Boolean);
+          if (student && completedTargets.length) checkedByStudent.set(studentId, { student, completedTargets });
+        });
 
-              siswaList.forEach((siswa, idx) => {
-                const targets = targetList.filter(t => t.kelas === siswa.kelas);
-                const siswaPenilaian = penilaian.filter(p => p.siswaId === siswa.id);
-                const tuntasCount = siswaPenilaian.filter(p => p.status === 'tuntas').length;
-                const totalTargets = targets.length;
-                const percentage = totalTargets > 0 ? Math.round((tuntasCount / totalTargets) * 100) : 0;
+        if (!checkedByStudent.size) {
+          summary.textContent = 'Belum ada materi tercapai pada bulan terpilih.';
+          return;
+        }
+        summary.innerHTML = [...checkedByStudent.values()].map(({ student, completedTargets }) => `
+          <div class="py-2 border-b border-slate-100 last:border-0">
+            <div class="font-bold text-slate-800">${escapeHtml(student.nama)} <span class="font-medium text-slate-500">(${escapeHtml(student.kelas)})</span></div>
+            <div class="text-xs text-slate-600 mt-1">${completedTargets.map(target => `${escapeHtml(target.kategori)}: ${escapeHtml(target.judul)}`).join(' · ')}</div>
+          </div>`).join('');
+      },
 
-                html += `<tr><td class="p-3 text-center">${idx + 1}</td><td class="p-3 font-medium">${siswa.nama}</td><td class="p-3">${siswa.kelas}</td><td class="p-3 text-center">${totalTargets}</td><td class="p-3 text-center">${tuntasCount}</td><td class="p-3 text-center font-bold ${percentage >= 80 ? 'text-emerald-600' : percentage >= 50 ? 'text-amber-600' : 'text-red-600'}">${percentage}%</td></tr>`;
-              });
+      async saveBulananProgress() {
+        const rows = [...document.querySelectorAll('#monthly-checklist-container tr[data-monthly-student-id]')];
+        const data = this.monthlyProgressData;
+        if (!data || !rows.length || !data.targetList.length) {
+          this.showToast('Tidak ada checklist materi untuk disimpan', 'error');
+          return;
+        }
+        const changedRows = rows.map(row => {
+          const siswaId = row.dataset.monthlyStudentId;
+          const items = [...row.querySelectorAll('.monthly-target-check')].map(input => {
+            const targetId = input.dataset.monthlyTarget;
+            const wasComplete = data.monthRecords.some(record =>
+              String(record.siswaId) === siswaId &&
+              String(record.targetId) === targetId &&
+              String(record.status).toLowerCase() === 'tuntas'
+            );
+            return input.checked === wasComplete ? null : {
+              targetId,
+              status: input.checked ? 'Tuntas' : 'Belum'
+            };
+          }).filter(Boolean);
+          return { siswaId, items };
+        }).filter(row => row.items.length);
+        if (!changedRows.length) {
+          this.showToast('Checklist progres bulanan sudah terbaru', 'success');
+          return;
+        }
 
-              html += '</tbody></table></div>';
-              container.innerHTML = html;
+        const { semester, tahunAjaran } = this.getAcademicParams();
+        try {
+          for (const row of changedRows) {
+            await this.api('/api/penilaian', 'POST', {
+              siswaId: row.siswaId,
+              items: row.items,
+              bulan: data.bulan,
+              semester,
+              tahunAjaran
+            });
+          }
+          this.evaluasiDataCache = {};
+          this.showToast('Checklist progres bulanan berhasil disimpan', 'success');
+          await this.loadBulananMode();
+        } catch (error) {
+          this.showToast(error.message || 'Gagal menyimpan checklist progres bulanan', 'error');
+          await this.loadBulananMode();
+        }
+      },
+
+      async loadMateriDashboard() {
+        const { semester, tahunAjaran } = this.getAcademicParams();
+        const bulan = this.getEvaluationMonth('materi-dashboard-bulan');
+        const requestKey = JSON.stringify({ semester, tahunAjaran, bulan });
+        this.materiDashboardRequestKey = requestKey;
+        try {
+          const res = await this.api(`/api/penilaian?kelas=ALL&semester=${semester}&tahunAjaran=${encodeURIComponent(tahunAjaran)}&bulan=${encodeURIComponent(bulan)}`);
+          if (this.materiDashboardRequestKey !== requestKey) return;
+          if (!res.success) throw new Error(res.message || 'Respons data dashboard tidak valid');
+          await this.loadLibrary('chart');
+          if (this.materiDashboardRequestKey === requestKey) this.renderMateriDashboard(res, tahunAjaran, semester, bulan);
+        } catch (error) {
+          this.showToast(error.message || 'Gagal memuat dashboard materi', 'error');
+        }
+      },
+
+      renderMateriDashboard(res, tahunAjaran, semester, bulan) {
+        const siswaList = res.siswaList || [];
+        const targetList = res.targetList || [];
+        const records = res.penilaian || [];
+        const kelasList = [...new Set(siswaList.map(siswa => siswa.kelas).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'id'));
+        const summary = kelasList.map(kelas => {
+          const siswaKelas = siswaList.filter(siswa => siswa.kelas === kelas);
+          const targetKelas = targetList.filter(target => target.kelas === kelas);
+          const targetIds = new Set(targetKelas.map(target => String(target.id)));
+          const siswaIds = new Set(siswaKelas.map(siswa => String(siswa.id)));
+          const tuntas = records.filter(record =>
+            siswaIds.has(String(record.siswaId)) &&
+            targetIds.has(String(record.targetId)) &&
+            String(record.status).toLowerCase() === 'tuntas'
+          ).length;
+          const maksimum = siswaKelas.length * targetKelas.length;
+          return {
+            kelas,
+            siswa: siswaKelas.length,
+            target: maksimum,
+            tuntas,
+            persentase: maksimum ? Math.round((tuntas / maksimum) * 100) : 0
+          };
+        });
+        const totalTarget = summary.reduce((total, item) => total + item.target, 0);
+        const totalTuntas = summary.reduce((total, item) => total + item.tuntas, 0);
+        const totalSiswa = siswaList.length;
+        const monthLabel = new Date(`${bulan}-01T00:00:00`).toLocaleDateString('id-ID', { month: 'long', year: 'numeric' });
+        document.getElementById('materi-dashboard-period').textContent = `Capaian hingga ${monthLabel} · Semester ${semester === '2' ? 'Genap' : 'Ganjil'} · Tahun Ajaran ${tahunAjaran}`;
+        document.getElementById('materi-dashboard-total-siswa').textContent = totalSiswa;
+        document.getElementById('materi-dashboard-total-target').textContent = totalTarget;
+        document.getElementById('materi-dashboard-total-tuntas').textContent = totalTuntas;
+        document.getElementById('materi-dashboard-percent').textContent = `${totalTarget ? Math.round((totalTuntas / totalTarget) * 100) : 0}%`;
+
+        const table = document.getElementById('materi-dashboard-class-table');
+        const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, char => ({
+          '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+        })[char]);
+        table.innerHTML = summary.length ? summary.map(item => `
+          <tr><td class="p-3 font-semibold">${escapeHtml(item.kelas)}</td><td class="p-3 text-center">${item.siswa}</td>
+            <td class="p-3 text-center">${item.target}</td><td class="p-3 text-center">${item.tuntas}</td>
+            <td class="p-3 text-center font-bold">${item.persentase}%</td></tr>`).join('')
+          : '<tr><td colspan="5" class="p-6 text-center text-slate-400">Belum ada data kelas.</td></tr>';
+
+        if (this.charts.materiKelas) this.charts.materiKelas.destroy();
+        const canvas = document.getElementById('chart-materi-per-kelas');
+        this.charts.materiKelas = new Chart(canvas, {
+          type: 'bar',
+          data: {
+            labels: summary.map(item => item.kelas),
+            datasets: [{
+              label: 'Pencapaian Materi',
+              data: summary.map(item => item.persentase),
+              backgroundColor: '#168A62',
+              borderRadius: 6
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+              y: { beginAtZero: true, max: 100, ticks: { callback: value => `${value}%` } }
             },
+            plugins: {
+              legend: { display: false },
+              tooltip: { callbacks: { label: context => `Pencapaian: ${context.parsed.y}%` } }
+            }
+          }
+        });
+      },
 
       async loadTargetMateri(forceRefresh = false) {
         const kelas = document.getElementById('target-filter-kelas').value;
@@ -4406,14 +4520,17 @@
 
         try {
           const res = await this.api(`/api/penilaian?kelas=${encodeURIComponent(kelas)}&semester=${semester}&tahunAjaran=${encodeURIComponent(tahunAjaran)}&bulan=${encodeURIComponent(bulan)}`);
-          if (this.currentEvaluationDataKey !== cacheKey || !res.success) return;
+          if (this.currentEvaluationDataKey !== cacheKey) return;
+          if (!res.success) throw new Error(res.message || 'Respons data pencapaian materi tidak valid');
           this.evaluasiDataCache[cacheKey] = res;
           this.renderEvaluasiStudentOptions(res, selectedStudentId);
         } catch (e) {
-          if (this.currentEvaluationDataKey === cacheKey && !cached) {
-            siswaSelect.innerHTML = '<option value="">Gagal memuat daftar santri</option>';
-            document.getElementById('eval-table-body').innerHTML = '<tr><td colspan="5" class="text-center p-6 text-red-500">Gagal memuat pencapaian materi</td></tr>';
-            this.showToast('Gagal memuat evaluasi siswa', 'error');
+          if (this.currentEvaluationDataKey === cacheKey) {
+            if (!cached) {
+              siswaSelect.innerHTML = '<option value="">Gagal memuat daftar santri</option>';
+              document.getElementById('eval-table-body').innerHTML = '<tr><td colspan="5" class="text-center p-6 text-red-500">Gagal memuat pencapaian materi</td></tr>';
+            }
+            this.showToast(e.message || 'Gagal memuat evaluasi siswa', 'error');
           }
         }
       },
@@ -4775,6 +4892,36 @@
         window.setTimeout(() => document.body.classList.remove('printing-capaian'), 500);
       },
 
+      async saveAllEvaluasi() {
+        const siswaId = document.getElementById('eval-select-siswa').value;
+        const targets = this.currentEvaluationTargets || [];
+        if (!siswaId || !targets.length) {
+          this.showToast('Tidak ada pencapaian materi untuk disimpan', 'error');
+          return;
+        }
+
+        const items = targets.map(target => ({
+          targetId: target.id,
+          status: document.getElementById(`eval-status-${target.id}`)?.value || 'Belum',
+          catatan: document.getElementById(`eval-catatan-${target.id}`)?.value || ''
+        }));
+        const { semester, tahunAjaran } = this.getAcademicParams();
+        try {
+          await this.api('/api/penilaian', 'POST', {
+            siswaId,
+            items,
+            bulan: this.getEvaluationMonth(),
+            semester,
+            tahunAjaran
+          });
+          this.evaluasiDataCache = {};
+          this.showToast('Capaian kumulatif berhasil disimpan', 'success');
+          await this.loadEvaluasiMode(true);
+        } catch (error) {
+          this.showToast(error.message || 'Gagal menyimpan capaian materi', 'error');
+        }
+      },
+
       async completeAllEvaluasi() {
         const targets = this.currentEvaluationTargets || [];
         if (!document.getElementById('eval-select-siswa').value || targets.length === 0) {
@@ -4791,55 +4938,69 @@
       },
 
       async exportBulanan() {
-        const bulan = this.getEvaluationMonth();
-        const kelas = document.getElementById('eval-filter-kelas').value;
+        const bulan = this.getEvaluationMonth('monthly-filter-bulan');
+        const classFilter = document.getElementById('monthly-filter-kelas');
+        const kelas = this.currentUser?.role === 'guru' ? this.currentUser.kelas : classFilter.value;
         const { semester, tahunAjaran } = this.getAcademicParams();
+        const data = this.monthlyProgressData;
+        let container;
         try {
-          const res = await this.api(`/api/penilaian?kelas=${encodeURIComponent(kelas)}&semester=${semester}&tahunAjaran=${encodeURIComponent(tahunAjaran)}&bulan=${encodeURIComponent(bulan)}`);
-          if (!res.success) return;
-          const siswaList = res.siswaList || [];
-          const targetList = res.targetList || [];
-          const penilaian = res.penilaian || [];
-
-          // Build export table
-          const container = document.createElement('div');
-          container.style.cssText = 'position:fixed;left:-9999px;top:0;background:#fff;padding:20px;font-family:sans-serif;';
-          container.innerHTML = `
-            <h2 style="text-align:center;margin-bottom:10px;">PROGRES PEMBELAJARAN BULANAN</h2>
-            <p style="text-align:center;margin-bottom:15px;">Bulan: ${bulan} | Semester: ${semester} | Tahun Ajaran: ${tahunAjaran}</p>
-            <table style="width:100%;border-collapse:collapse;font-size:12px;">
-              <thead>
-                <tr style="background:#f1f5f9;">
-                  <th style="border:1px solid #cbd5e1;padding:6px;">Nama</th>
-                  <th style="border:1px solid #cbd5e1;padding:6px;">Kelompok</th>
-                  <th style="border:1px solid #cbd5e1;padding:6px;">Bacaan Mulai</th>
-                  <th style="border:1px solid #cbd5e1;padding:6px;">Bacaan Sampai</th>
-                  <th style="border:1px solid #cbd5e1;padding:6px;">Hafalan Surat</th>
-                  <th style="border:1px solid #cbd5e1;padding:6px;">Hafalan Doa</th>
-                  <th style="border:1px solid #cbd5e1;padding:6px;">Praktek Ibadah</th>
-                </tr>
-              </thead>
-              <tbody>
-                ${siswaList.map(s => {
-                  const sPen = penilaian.filter(p => p.siswaId === s.id);
-                  const bacaanMulai = sPen.find(p => p.targetId?.includes('bacaan') && p.status === 'Tuntas')?.catatan || '-';
-                  const bacaanSampai = sPen.filter(p => p.targetId?.includes('bacaan') && p.status === 'Tuntas').length;
-                  const hafalanSurat = sPen.filter(p => p.targetId?.includes('surat') && p.status === 'Tuntas').length;
-                  const hafalanDoa = sPen.filter(p => p.targetId?.includes('doa') && p.status === 'Tuntas').length;
-                  const praktek = sPen.filter(p => p.targetId?.includes('praktek') && p.status === 'Tuntas').length;
-                  return `<tr>
-                    <td style="border:1px solid #cbd5e1;padding:6px;">${s.nama}</td>
-                    <td style="border:1px solid #cbd5e1;padding:6px;">${s.kelompok}</td>
-                    <td style="border:1px solid #cbd5e1;padding:6px;">${bacaanMulai}</td>
-                    <td style="border:1px solid #cbd5e1;padding:6px;">${bacaanSampai}</td>
-                    <td style="border:1px solid #cbd5e1;padding:6px;">${hafalanSurat}</td>
-                    <td style="border:1px solid #cbd5e1;padding:6px;">${hafalanDoa}</td>
-                    <td style="border:1px solid #cbd5e1;padding:6px;">${praktek}</td>
-                  </tr>`;
-                }).join('')}
-              </tbody>
-            </table>
-          `;
+          if (!data || data.bulan !== bulan || data.kelas !== kelas) {
+            throw new Error('Checklist untuk bulan dan kelas terpilih belum selesai dimuat');
+          }
+          const targetById = new Map(data.targetList.map(target => [String(target.id), target]));
+          const completedByStudent = new Map(
+            [...document.querySelectorAll('#monthly-checklist-container tr[data-monthly-student-id]')].map(row => [
+              row.dataset.monthlyStudentId,
+              [...row.querySelectorAll('.monthly-target-check:checked')]
+                .map(input => targetById.get(input.dataset.monthlyTarget))
+                .filter(Boolean)
+            ])
+          );
+          const heading = document.createElement('h2');
+          heading.textContent = 'PROGRES PEMBELAJARAN BULANAN';
+          heading.style.cssText = 'text-align:center;font-size:22px;font-weight:700;margin:0 0 8px;';
+          const subtitle = document.createElement('p');
+          subtitle.textContent = `Bulan: ${bulan} | Semester: ${semester === '2' ? 'Genap' : 'Ganjil'} | Tahun Ajaran: ${tahunAjaran} | Kelas: ${kelas === 'ALL' ? 'Semua Kelas' : kelas}`;
+          subtitle.style.cssText = 'text-align:center;font-size:13px;margin:0 0 18px;';
+          const table = document.createElement('table');
+          table.style.cssText = 'width:100%;border-collapse:collapse;font-size:12px;table-layout:fixed;';
+          const headers = ['Nama', 'Kelompok', 'Bacaan Mulai', 'Bacaan Sampai', 'Hafalan Surat', 'Hafalan Doa', 'Praktek Ibadah'];
+          const thead = document.createElement('thead');
+          const headerRow = document.createElement('tr');
+          headers.forEach(label => {
+            const cell = document.createElement('th');
+            cell.textContent = label;
+            cell.style.cssText = 'border:1px solid #94a3b8;padding:8px;background:#e2e8f0;text-align:center;';
+            headerRow.appendChild(cell);
+          });
+          thead.appendChild(headerRow);
+          const tbody = document.createElement('tbody');
+          data.siswaList.forEach(siswa => {
+            const completedTargets = completedByStudent.get(String(siswa.id)) || [];
+            const bacaan = completedTargets.filter(target => /bacaan|tilawah/i.test(target.kategori || ''));
+            const values = [
+              siswa.nama || '-',
+              siswa.kelompok || '-',
+              bacaan[0]?.judul || '-',
+              bacaan[bacaan.length - 1]?.judul || '-',
+              completedTargets.filter(target => /hafalan\s*surat/i.test(target.kategori || '')).map(target => target.judul).join(', ') || '-',
+              completedTargets.filter(target => /hafalan\s*doa/i.test(target.kategori || '')).map(target => target.judul).join(', ') || '-',
+              completedTargets.filter(target => /praktek\s*ibadah/i.test(target.kategori || '')).map(target => target.judul).join(', ') || '-'
+            ];
+            const row = document.createElement('tr');
+            values.forEach(value => {
+              const cell = document.createElement('td');
+              cell.textContent = value;
+              cell.style.cssText = 'border:1px solid #cbd5e1;padding:8px;vertical-align:top;overflow-wrap:anywhere;';
+              row.appendChild(cell);
+            });
+            tbody.appendChild(row);
+          });
+          table.append(thead, tbody);
+          container = document.createElement('div');
+          container.style.cssText = 'position:fixed;left:-10000px;top:0;width:1400px;background:#fff;padding:28px;font-family:Arial,sans-serif;color:#0f172a;';
+          container.append(heading, subtitle, table);
           document.body.appendChild(container);
           await this.loadLibrary('html2canvas');
           const canvas = await html2canvas(container, { backgroundColor: '#ffffff', scale: 2, useCORS: true, logging: false });
@@ -4848,13 +5009,16 @@
           const url = URL.createObjectURL(blob);
           const a = document.createElement('a');
           a.href = url;
-          a.download = `Progres_Bulanan_${bulan}.png`;
+          a.download = `Progres_Pembelajaran_${bulan}.png`;
+          document.body.appendChild(a);
           a.click();
-          URL.revokeObjectURL(url);
-          document.body.removeChild(container);
+          a.remove();
+          window.setTimeout(() => URL.revokeObjectURL(url), 1000);
           this.showToast('Gambar berhasil diunduh', 'success');
-        } catch (e) {
-          this.showToast('Gagal mengekspor: ' + e.message, 'error');
+        } catch (error) {
+          this.showToast(error.message || 'Gagal mengekspor gambar progres bulanan', 'error');
+        } finally {
+          container?.remove();
         }
       },
 

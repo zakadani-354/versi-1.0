@@ -3756,7 +3756,15 @@
       // 4. DATABASE SISWA LOGIC
       // ==========================================
       async loadSiswa() {
-        const kelas = document.getElementById('siswa-filter-kelas').value;
+        const kelasEl = document.getElementById('siswa-filter-kelas');
+        // Jika role guru, selalu gunakan kelas profil, abaikan pilihan filter (karena filter disable)
+        let kelas;
+        if (this.currentUser && this.currentUser.role === 'guru') {
+          kelas = this.currentUser.kelas;
+          kelasEl.value = kelas;
+        } else {
+          kelas = kelasEl.value || 'ALL';
+        }
         const kelompok = document.getElementById('siswa-filter-kelompok').value;
         const q = document.getElementById('siswa-search').value;
 

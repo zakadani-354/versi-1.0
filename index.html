@@ -90,6 +90,15 @@
       body.printing-rapor #rapor-print-formal {
         display: block !important;
       }
+      /* Cetak rapor: buang sisa padding/layout layar agar TIDAK menghasilkan halaman kosong ke-3 */
+      body.printing-rapor,
+      body.printing-rapor #view-app,
+      body.printing-rapor main {
+        padding: 0 !important;
+        margin: 0 !important;
+        min-height: 0 !important;
+        height: auto !important;
+      }
       body.printing-capaian .no-print {
         display: none !important;
       }
@@ -1410,6 +1419,7 @@
               <h3 id="formal-year-title" class="text-base font-bold uppercase">TA 2026-2027</h3>
             </div>
             <p class="mb-1" style="font-family: Georgia, 'Times New Roman', serif;"><strong>NAMA :</strong> <span id="formal-student-name">-</span></p>
+            <p class="mb-1" style="font-family: Georgia, 'Times New Roman', serif;"><strong>KELAS :</strong> <span id="formal-student-class">-</span></p>
             <h3 class="text-base font-bold uppercase mb-2 mt-4 text-left" style="font-family: Georgia, 'Times New Roman', serif;">I. BIDANG ALIM-FAQIH</h3>
             <table class="rapor-formal-table">
               <thead>
@@ -1481,20 +1491,20 @@
                 3. Alpa&nbsp;&nbsp;&nbsp;&nbsp;<span id="formal-absensi-alpa">0</span>&nbsp;hari
               </div>
             </div>
-            <div class="grid grid-cols-3 gap-4 mt-10 text-sm" style="font-family: Georgia, 'Times New Roman', serif;">
+            <div class="grid grid-cols-3 gap-4 mt-6 text-sm" style="font-family: Georgia, 'Times New Roman', serif;">
               <div class="text-center">
                 <p>Guru Kelas</p>
-                <div class="h-16"></div>
+                <div class="h-12"></div>
                 <p class="font-bold underline"><span id="formal-teacher-name">-</span></p>
               </div>
               <div class="text-center">
                 <p>Koordinator</p>
-                <div class="h-16"></div>
+                <div class="h-12"></div>
                 <p class="font-bold underline"><span id="formal-coordinator-name">-</span></p>
               </div>
               <div class="text-center">
                 <p>Orang Tua/Wali</p>
-                <div class="h-16"></div>
+                <div class="h-12"></div>
                 <p class="font-bold underline">(................................)</p>
               </div>
             </div>
@@ -5808,6 +5818,7 @@
           const alpa = presensiList.filter(item => (item.status || '').toLowerCase() === 'alpa').length;
 
           document.getElementById('formal-student-name').textContent = student?.nama || '-';
+          document.getElementById('formal-student-class').textContent = student?.kelas || '-';
           document.getElementById('formal-teacher-name').textContent = teacherNames || '-';
           document.getElementById('formal-coordinator-name').textContent = raporRes.koordinator || '-';
           document.getElementById('formal-semester-title').textContent = `SEMESTER ${semester === '2' ? 'GENAP' : 'GANJIL'}`;
@@ -5883,7 +5894,8 @@
           this.updateRaporPeriod();
           document.body.classList.add('printing-rapor');
           window.print();
-          window.setTimeout(() => document.body.classList.remove('printing-rapor'), 500);
+          // Tahan class sampai dialog benar-benar selesai, agar preview tidak reload layout layar
+          window.setTimeout(() => document.body.classList.remove('printing-rapor'), 3000);
         } catch (e) {
           this.showToast(e.message || 'Gagal menyiapkan cetak raport', 'error');
         }

@@ -109,9 +109,12 @@
   /* Pill toggle-ish */
   .rounded-full.bg-brand-600 { background-color: var(--ck-sage) !important; }
 
-  /* Icons: thin outline feel */
-  .fa-solid, .fa-regular, .fa-brands {
-    opacity: 0.9;
+  /* Icons: consistent Font Awesome 6.4.2 solid style */
+  .fa-solid, .fa-regular, .fa-brands, i[class*="fa-"] {
+    opacity: 1;
+    color: currentColor;
+    vertical-align: -0.125em;
+    line-height: 1;
   }
 }
 

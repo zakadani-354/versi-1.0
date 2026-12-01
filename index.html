@@ -5412,7 +5412,8 @@
           kelas = 'ALL';
           // Pastikan filter kelas tetap disabled dengan nilai kelas guru
           if (kelasFilter) {
-            kelasFilter.value = this.currentUser.kelas || '';
+            const guruKelas = this.currentUser.kelas || 'ALL';
+            kelasFilter.value = guruKelas;
             kelasFilter.disabled = true;
             kelasFilter.previousElementSibling.classList.add('hidden');
           }
@@ -5425,9 +5426,6 @@
           }
         }
         const siswaSelect = document.getElementById('rapor-select-siswa');
-        // RESET terpilih menjadi kosong dulu, lalu isi ulang penuh
-        // Ini mencegah state lama dari session sebelumnya mengganggu pengisian dropdown baru
-        siswaSelect.selectedIndex = -1;
         const selectedStudentId = siswaSelect.value;
         try {
           const res = await this.api(`/api/siswa?kelas=${encodeURIComponent(kelas)}`);

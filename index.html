@@ -1127,7 +1127,6 @@
                   <label for="monthly-select-siswa" class="text-xs font-bold text-slate-600">Nama Santri:</label>
                   <select id="monthly-select-siswa" onchange="app.renderBulananStudent()" class="max-w-full text-xs font-bold bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 outline-none focus:ring-2 focus:ring-brand-500">
                     <option value="ALL">Semua Santri</option>
-                    <option value="">Pilih Santri</option>
                   </select>
                   <label for="monthly-filter-bulan" class="text-xs font-bold text-slate-600">Bulan:</label>
                   <input type="month" id="monthly-filter-bulan" aria-label="Bulan progres pembelajaran" onchange="app.loadBulananMode()" class="text-xs font-bold bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 outline-none focus:ring-2 focus:ring-brand-500">
@@ -4103,8 +4102,8 @@
         const siswaSelect = document.getElementById('monthly-select-siswa');
         if (siswaSelect) {
           const currentSiswa = siswaSelect.value;
-          // Mulai dengan opsi "Semua Santri" lalu daftar santri filter
-          siswaSelect.innerHTML = '<option value="ALL">Semua Santri</option>' + '<option value="">Pilih Santri</option>' + filteredSiswa.map(s => `
+          // Hanya mulai dengan opsi "Semua Santri", tanpa "Pilih Santri"
+          siswaSelect.innerHTML = '<option value="ALL">Semua Santri</option>' + filteredSiswa.map(s => `
             <option value="${escapeHtml(s.id)}" ${currentSiswa === String(s.id) ? 'selected' : ''}>${escapeHtml(s.nama)}</option>
           `).join('');
           // Jika santri sebelumnya tidak ada dalam filter baru, reset pilihan
@@ -4249,10 +4248,48 @@
 
           const pct = totalTarget > 0 ? Math.round((totalTuntas / totalTarget) * 100) : 0;
 
-          if (nameEl) nameEl.textContent = `KELAS : ${selectedKelas || 'Semua Kelas'}`;
+          // Tampilkan ringkasan kelas di area nama/meta
+          if (nameEl) nameEl.textContent = 'KELAS : ' + (selectedKelas || 'Semua Kelas');
           if (metaEl) metaEl.textContent = 'KELAS : ' + (selectedKelas || 'Semua Kelas') + ' | KELOMPOK : -';
-          if (pctEl) pctEl.textContent = `${pct}%`;
-          if (progEl) progEl.textContent = `(${totalTuntas}/${totalTarget} Tuntas bulan ini)`;
+          if (pctEl) pctEl.textContent = pct + '%';
+          if (progEl) progEl.textContent = '(' + totalTuntas + '/' + totalTarget + ' Tuntas bulan ini)';
+
+          // Generate card untuk SETIABIH siswa di kelas ini
+          const checklistContainer = document.getElementById('monthly-checklist-container');
+          if (siswaListFilter.length === 0) {
+            checklistContainer.innerHTML = '<div class="p-6 text-center text-sm text-slate-400">Tidak ada siswa pada kelas ini.</div>';
+            // Hapus kondisi else, lanjut ke block else di bawah
+          } else {
+            // Build cards for each student
+            const cards = siswaListFilter.map((siswa, index) => {
+              const siswaClassTargets = classTargets.filter(t => t.kelas === siswa.kelas);
+              const checkboxes = siswaClassTargets.map(target => {
+                const checked = data.monthRecords.some(record =>
+                  String(record.siswaId) === String(siswa.id) &&
+                  String(record.targetId) === String(target.id) &&
+                  String(record.status).toLowerCase() === 'tuntas'
+                );
+                return '<label class="flex items-center gap-2 p-2 hover:bg-slate-50 rounded-lg border border-slate-100 cursor-pointer group"><input type="checkbox" class="monthly-target-check h-4 w-4 rounded text-brand-600 focus:ring-brand-500 shrink-0" data-monthly-student-id="' + escapeHtml(siswa.id) + '" data-monthly-target="' + escapeHtml(target.id) + '" ' + (checked ? 'checked' : '') + '><span class="text-xs text-slate-700 group-hover:text-brand-700">' + escapeHtml(target.judul) + '</span><span class="text-[10px] text-slate-400 ml-1">(' + escapeHtml(target.kategori) + ')</span></label>';
+              }).join('');
+              const completedCount = classTargets.filter(target =>
+                data.monthRecords.some(record =>
+                  String(record.siswaId) === String(siswa.id) &&
+                  String(record.targetId) === String(target.id) &&
+                  String(record.status).toLowerCase() === 'tuntas'
+                ).length);
+            const pct2 = siswaClassTargets.length > 0 ? Math.round((completedCount / siswaClassTargets.length) * 100) : 0;
+            return '<div class="border rounded-xl p-3 bg-white hover:shadow-sm transition" data-monthly-student-id="' + escapeHtml(siswa.id) + '"><div class="flex justify-between items-center mb-2"><span class="font-semibold text-slate-800">' + (index+1) + '. ' + escapeHtml(siswa.nama) + '</span><span class="text-xs font-bold px-2 py-0.5 rounded-full bg-brand-100 text-brand-700">' + escapeHtml(siswa.kelompok || '-') + '</span></div><p class="text-[10px] text-slate-500 mb-2">' + escapeHtml(siswa.kelas || '-') + '</p><div class="grid grid-cols-1 sm:grid-cols-2 gap-2">' + checkboxes + '</div><div class="mt-2 pt-2 border-t border-slate-50 flex justify-between items-center"><span class="text-xs font-bold text-slate-600">Tuntas: ' + completedCount + '/' + siswaClassTargets.length + '</span><span class="text-xs text-slate-500">' + pct2 + '%</span></div></div>';
+            }).join('');
+            checklistContainer.innerHTML = '<div class="space-y-2">' + cards + '</div>';
+            checklistContainer.querySelectorAll('.monthly-target-check').forEach(function(input) {
+              input.addEventListener('change', function() { app.updateBulananAchievementList(); });
+            });
+            app.updateBulananAchievementList();
+            if (nameEl) nameEl.textContent = 'KELAS : ' + (selectedKelas || 'Semua Kelas');
+            if (metaEl) metaEl.textContent = 'KELAS : ' + (selectedKelas || 'Semua Kelas') + ' | KELOMPOK : -';
+            if (pctEl) pctEl.textContent = pct + '%';
+            if (progEl) progEl.textContent = '(' + totalTuntas + '/' + totalTarget + ' Tuntas bulan ini)';
+          }
         } else {
           // --- Mode: Santri Tertentu ---
           const siswa = data.siswaList.find(s => String(s.id) === selectedSiswaId);

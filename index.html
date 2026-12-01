@@ -2493,7 +2493,7 @@
             el.value = '';
             el.disabled = false;
             el.classList.remove('bg-slate-100', 'cursor-not-allowed');
-            el.previousElementSibling.classList.remove('hidden');
+            if (el.previousElementSibling) el.previousElementSibling.classList.remove('hidden');
           }
         };
 
@@ -2521,7 +2521,7 @@
               el.disabled = true;
               el.classList.add('bg-slate-100', 'cursor-not-allowed');
               // Jangan set el.value = this.currentUser.kelas agar tidak Konflik dengan API
-              el.previousElementSibling.classList.add('hidden');
+              if (el.previousElementSibling) el.previousElementSibling.classList.add('hidden');
             }
           });
         } else {
@@ -2531,7 +2531,7 @@
             if (el) {
               el.disabled = false;
               el.classList.remove('bg-slate-100', 'cursor-not-allowed');
-              el.previousElementSibling.classList.remove('hidden');
+              if (el.previousElementSibling) el.previousElementSibling.classList.remove('hidden');
             }
           });
         }

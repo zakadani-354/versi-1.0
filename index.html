@@ -4476,13 +4476,19 @@
 
       async loadMateriDashboard() {
         const kelasEl = document.getElementById('materi-dashboard-filter-kelas');
-        // Jika role guru, selalu gunakan kelas profil, abaikan pilihan filter (karena filter disable)
+        // Jika role guru, paksa filter ke kelas profil & update tampilan teksnya
         let kelas;
         if (this.currentUser && this.currentUser.role === 'guru') {
           kelas = this.currentUser.kelas;
-          kelasEl.value = kelas;
+          if (kelasEl) {
+            kelasEl.value = kelas;
+            // Paksa opsi yang terpilih agar teksnya sesuai (mengatasi cache DOM)
+            Array.from(kelasEl.options).forEach(opt => {
+              opt.selected = (opt.value === kelas);
+            });
+          }
         } else {
-          kelas = kelasEl.value || 'ALL';
+          kelas = kelasEl ? (kelasEl.value || 'ALL') : 'ALL';
         }
         const { semester, tahunAjaran } = this.getAcademicParams();
         // Baca bulan dari select filter (bukan dari getEvaluationMonth)

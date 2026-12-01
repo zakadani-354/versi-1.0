@@ -1035,9 +1035,6 @@
                 <button id="materi-subnav-capaian" onclick="app.setMateriMode('capaian')" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">
                   <i class="fa-solid fa-pen-ruler mr-1"></i> PENCAPAIAN MATERI
                 </button>
-                <button id="materi-subnav-dashboard" onclick="app.setMateriMode('dashboard')" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">
-                  <i class="fa-solid fa-chart-line mr-1"></i> DASHBOARD
-                </button>
               </nav>
 
               <div id="target-view-list" class="space-y-4">
@@ -3970,19 +3967,17 @@
       },
 
       setMateriMode(mode) {
-        if (!['list', 'capaian', 'dashboard'].includes(mode)) mode = 'list';
+        if (!['list', 'capaian'].includes(mode)) mode = 'list';
         const btnList = document.getElementById('materi-subnav-list');
         const btnCapaian = document.getElementById('materi-subnav-capaian');
-        const btnDashboard = document.getElementById('materi-subnav-dashboard');
         const viewList = document.getElementById('target-view-list');
         const viewCapaian = document.getElementById('target-view-capaian');
-        const viewDashboard = document.getElementById('target-view-dashboard');
         this.currentTargetSection = 'materi';
         this.currentCurriculumMode = mode;
         this.currentTargetMode = mode;
 
-        [btnList, btnCapaian, btnDashboard].forEach((button, index) => {
-          const isActive = index === (mode === 'list' ? 0 : mode === 'capaian' ? 1 : 2);
+        [btnList, btnCapaian].forEach((button, index) => {
+          const isActive = index === (mode === 'list' ? 0 : mode === 'capaian' ? 1 : 0);
           button.classList.toggle('bg-brand-600', isActive);
           button.classList.toggle('text-white', isActive);
           button.classList.toggle('shadow-sm', isActive);
@@ -3994,14 +3989,11 @@
         });
         viewList.classList.toggle('hidden', mode !== 'list');
         viewCapaian.classList.toggle('hidden', mode !== 'capaian');
-        viewDashboard.classList.toggle('hidden', mode !== 'dashboard');
 
         if (mode === 'list') {
           this.loadTargetMateri();
         } else if (mode === 'capaian') {
           this.setCapaianMode(this.currentCapaianMode || 'bulanan');
-        } else {
-          this.loadMateriDashboard();
         }
       },
 

@@ -1126,7 +1126,8 @@
                   </select>
                   <label for="monthly-select-siswa" class="text-xs font-bold text-slate-600">Nama Santri:</label>
                   <select id="monthly-select-siswa" onchange="app.renderBulananStudent()" class="max-w-full text-xs font-bold bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 outline-none focus:ring-2 focus:ring-brand-500">
-                    <option value="">Memuat daftar santri...</option>
+                    <option value="ALL">Semua Santri</option>
+                    <option value="">Pilih Santri</option>
                   </select>
                   <label for="monthly-filter-bulan" class="text-xs font-bold text-slate-600">Bulan:</label>
                   <input type="month" id="monthly-filter-bulan" aria-label="Bulan progres pembelajaran" onchange="app.loadBulananMode()" class="text-xs font-bold bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 outline-none focus:ring-2 focus:ring-brand-500">
@@ -4204,36 +4205,75 @@
         const kelasSelect = document.getElementById('monthly-filter-kelas');
         const selectedKelas = kelasSelect ? kelasSelect.value : 'ALL';
         const siswaSelect = document.getElementById('monthly-select-siswa');
-        const siswaId = siswaSelect ? siswaSelect.value : '';
-        const siswa = data.siswaList.find(s => String(s.id) === siswaId);
-        const showDetail = selectedKelas !== 'ALL' && !!siswa;
+        const selectedSiswaId = siswaSelect ? siswaSelect.value : '';
+        // Semua santri terpilih -> tampilkan seluruh siswa dalam kelas yang difilter
+        const allSiswaSelected = selectedSiswaId === 'ALL';
 
         const nameEl = document.getElementById('monthly-student-name');
         const metaEl = document.getElementById('monthly-student-meta');
         const pctEl = document.getElementById('monthly-student-percentage');
         const progEl = document.getElementById('monthly-student-progress');
 
-        // Render checklist (placeholder bila belum pilih kelas & nama)
+        // Render checklist (per-santri) sesuai filter kelas & kelompok yang aktif
         this.renderBulananChecklist();
 
-        if (!showDetail) {
-          if (nameEl) nameEl.textContent = 'Pilih Santri';
-          if (metaEl) metaEl.textContent = 'KELAS : - | KELOMPOK : -';
-          if (pctEl) pctEl.textContent = '0%';
-          if (progEl) progEl.textContent = '(0/0 Tuntas bulan ini)';
-          return;
+        if (allSiswaSelected) {
+          // --- Mode: Semua Santri ---
+          // Filter siswa sesuai kelas (jika kelas ALL, ambil semua; kalau kelas tertentu -> filter)
+          const siswaListFilter = selectedKelas === 'ALL'
+            ? data.siswaList
+            : data.siswaList.filter(s => s.kelas === selectedKelas);
+
+          // Hitung total target dan tuntas untuk kelas ini
+          const classTargets = selectedKelas === 'ALL'
+            ? data.targetList
+            : data.targetList.filter(t => t.kelas === selectedKelas);
+
+          let totalTarget = 0;
+          let totalTuntas = 0;
+          if (classTargets.length > 0 && siswaListFilter.length > 0) {
+            siswaListFilter.forEach(siswa => {
+              const siswaTargets = classTargets.filter(t => t.kelas === siswa.kelas);
+              totalTarget += siswaTargets.length;
+              const checkedCount = classTargets.filter(t =>
+                data.monthRecords.some(record =>
+                  String(record.siswaId) === String(siswa.id) &&
+                  String(record.targetId) === String(t.id) &&
+                  String(record.status).toLowerCase() === 'tuntas'
+                )
+              ).length;
+              totalTuntas += checkedCount;
+            });
+          }
+
+          const pct = totalTarget > 0 ? Math.round((totalTuntas / totalTarget) * 100) : 0;
+
+          if (nameEl) nameEl.textContent = `KELAS : ${selectedKelas || 'Semua Kelas'}`;
+          if (metaEl) metaEl.textContent = 'KELAS : ' + (selectedKelas || 'Semua Kelas') + ' | KELOMPOK : -';
+          if (pctEl) pctEl.textContent = `${pct}%`;
+          if (progEl) progEl.textContent = `(${totalTuntas}/${totalTarget} Tuntas bulan ini)`;
+        } else {
+          // --- Mode: Santri Tertentu ---
+          const siswa = data.siswaList.find(s => String(s.id) === selectedSiswaId);
+          if (!siswa) {
+            if (nameEl) nameEl.textContent = 'Pilih Santri';
+            if (metaEl) metaEl.textContent = 'KELAS : - | KELOMPOK : -';
+            if (pctEl) pctEl.textContent = '0%';
+            if (progEl) progEl.textContent = '(0/0 Tuntas bulan ini)';
+            return;
+          }
+
+          const classTargets = data.targetList.filter(t => t.kelas === siswa.kelas);
+          const row = document.querySelector(`#monthly-checklist-container div[data-monthly-student-id="${siswa.id}"]`);
+          const checkedCount = row ? row.querySelectorAll('.monthly-target-check:checked').length : 0;
+          const totalTargets = classTargets.length;
+          const pct = totalTargets > 0 ? Math.round((checkedCount / totalTargets) * 100) : 0;
+
+          if (nameEl) nameEl.textContent = siswa.nama;
+          if (metaEl) metaEl.textContent = `KELAS : ${siswa.kelas || '-'} | KELOMPOK : ${siswa.kelompok || '-'}`;
+          if (pctEl) pctEl.textContent = `${pct}%`;
+          if (progEl) progEl.textContent = `(${checkedCount}/${totalTargets} Tuntas bulan ini)`;
         }
-
-        const classTargets = data.targetList.filter(t => t.kelas === siswa.kelas);
-        const row = document.querySelector(`#monthly-checklist-container div[data-monthly-student-id="${siswaId}"]`);
-        const checkedCount = row ? row.querySelectorAll('.monthly-target-check:checked').length : 0;
-        const totalTargets = classTargets.length;
-        const pct = totalTargets > 0 ? Math.round((checkedCount / totalTargets) * 100) : 0;
-
-        if (nameEl) nameEl.textContent = siswa.nama;
-        if (metaEl) metaEl.textContent = `KELAS : ${siswa.kelas || '-'} | KELOMPOK : ${siswa.kelompok || '-'}`;
-        if (pctEl) pctEl.textContent = `${pct}%`;
-        if (progEl) progEl.textContent = `(${checkedCount}/${totalTargets} Tuntas bulan ini)`;
       },
 
       updateBulananAchievementList() {

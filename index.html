@@ -3113,7 +3113,15 @@
       // 2. JURNAL KELAS LOGIC
       // ==========================================
       async loadJurnal() {
-        const kelas = document.getElementById('jurnal-filter-kelas').value;
+        const kelasEl = document.getElementById('jurnal-filter-kelas');
+        // Jika role guru, selalu gunakan kelas profil, abaikan pilihan filter (karena filter disable)
+        let kelas;
+        if (this.currentUser && this.currentUser.role === 'guru') {
+          kelas = this.currentUser.kelas;
+          kelasEl.value = kelas;
+        } else {
+          kelas = kelasEl.value || 'ALL';
+        }
         const q = document.getElementById('jurnal-search').value;
 
         try {

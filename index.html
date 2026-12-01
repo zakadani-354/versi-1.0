@@ -2487,7 +2487,17 @@
         // Kunci atau tampilkan menu Guru (Khusus Admin)
         this.applyRoleMenuVisibility();
 
-        // Kunci selector kelas HANYA untuk Guru Kelas biasa
+  // Membersihkan state filter kelas sebelum di-set (mencegah state lama mengganggu)
+        const resetKelasiFilter = (el) => {
+          if (el) {
+            el.value = '';
+            el.disabled = false;
+            el.classList.remove('bg-slate-100', 'cursor-not-allowed');
+            el.previousElementSibling.classList.remove('hidden');
+          }
+        };
+
+        // Kunci selector kelas untuk role yang tepat
         const classElementIds = [
           'dash-filter-kelas',
           'jurnal-filter-kelas',
@@ -2501,20 +2511,27 @@
         ];
 
         if (this.currentUser.role === 'guru') {
+          // Guru: non-aktifkan filter tapi tetap tetampak kelas-nya sebagai referensi
+          // namun TIDAK mengganti nilai jadi yang disimpan di currentUser.kelas secara paksa
+          // agar API /api/siswa bisa menerima kelas=ALL tanpa hambatan
           classElementIds.forEach(id => {
             const el = document.getElementById(id);
             if (el) {
-              el.value = this.currentUser.kelas;
+              // Hanya non-aktifkan tampilan, jangan atur nilai paksa
               el.disabled = true;
               el.classList.add('bg-slate-100', 'cursor-not-allowed');
+              // Jangan set el.value = this.currentUser.kelas agar tidak Konflik dengan API
+              el.previousElementSibling.classList.add('hidden');
             }
           });
         } else {
+          // Admin/Koordinator: aktifkan semua filter
           classElementIds.forEach(id => {
             const el = document.getElementById(id);
             if (el) {
               el.disabled = false;
               el.classList.remove('bg-slate-100', 'cursor-not-allowed');
+              el.previousElementSibling.classList.remove('hidden');
             }
           });
         }
@@ -5408,6 +5425,9 @@
           }
         }
         const siswaSelect = document.getElementById('rapor-select-siswa');
+        // RESET terpilih menjadi kosong dulu, lalu isi ulang penuh
+        // Ini mencegah state lama dari session sebelumnya mengganggu pengisian dropdown baru
+        siswaSelect.selectedIndex = -1;
         const selectedStudentId = siswaSelect.value;
         try {
           const res = await this.api(`/api/siswa?kelas=${encodeURIComponent(kelas)}`);

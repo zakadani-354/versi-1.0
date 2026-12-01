@@ -5345,18 +5345,20 @@
       async loadNilaiRaporMode() {
         const loadVersion = ++this.raporListLoadVersion;
         const kelasFilter = document.getElementById('rapor-filter-kelas');
-        // Untuk guru: gunakan kelas dari profil, namun tetap tetap filter readonly
-        // Jika kelas guru kosong, gunakan 'ALL' dan tetap tampilkan siswa yang ada
+        // Selalu gunakan 'ALL' untuk guru agar daftar siswa tampil penuh
+        // Filter kelas tetap tertampil readonly di UI, tapi data siswa tidak difilter
         let kelas;
         if (this.currentUser.role === 'guru') {
-          kelas = this.currentUser.kelas || 'ALL';
-          // Pastikan tetap disabled tapi nilai kelas diteruskan
+          // Guru: tampilkan semua siswa, tetapi catat kelas untuk referensi
+          kelas = 'ALL';
+          // Pastikan filter kelas tetap disabled dengan nilai kelas guru
           if (kelasFilter) {
             kelasFilter.value = this.currentUser.kelas || '';
             kelasFilter.disabled = true;
             kelasFilter.previousElementSibling.classList.add('hidden');
           }
         } else {
+          // Admin/koordinator: gunakan nilai dari filter
           kelas = kelasFilter?.value || 'ALL';
           if (kelasFilter) {
             kelasFilter.disabled = false;
@@ -5370,7 +5372,19 @@
           if (loadVersion !== this.raporListLoadVersion) return;
           siswaSelect.replaceChildren();
           const siswaList = res.data || [];
-          if (siswaList.length === 0) {
+          // Tampilkan semua siswa yang diterima dari API
+          siswaList.forEach(s => {
+            siswaSelect.add(new Option(`${s.nama} (${this.formatRaporClass(s.kelas)})`, s.id));
+          });
+          // Jika ada data, pilih siswa pertama sebagai default (jika sebelumnya terpilih, restored)
+          if (siswaList.length > 0) {
+            if (siswaList.some(s => s.id === selectedStudentId)) siswaSelect.value = selectedStudentId;
+            else siswaSelect.value = siswaList[0].id;
+            // Sembunyikan pesan "tidak ada santri"
+            document.getElementById('rapor-student-name').textContent = siswaList[0]?.nama || '';
+            document.getElementById('rapor-student-meta').textContent = siswaList[0] ? `Kelas: ${this.formatRaporClass(siswaList[0].kelas)} | Kelompok: ${siswaList[0].kelompok}` : '';
+          } else {
+            // Jika tidak ada siswa sama sekali
             siswaSelect.add(new Option('(Tidak ada santri di kelas ini)', ''));
             this.raporValueLoadVersion += 1;
             document.getElementById('rapor-student-name').textContent = 'Tidak ada santri di kelas ini';
@@ -5382,14 +5396,7 @@
               document.getElementById(id).textContent = '0';
             });
             document.getElementById('rapor-avg-grade').textContent = 'D';
-            return;
           }
-          siswaList.forEach(s => {
-            siswaSelect.add(new Option(`${s.nama} (${this.formatRaporClass(s.kelas)})`, s.id));
-          });
-          // Restore previously selected student if still in list
-          if (siswaList.some(s => s.id === selectedStudentId)) siswaSelect.value = selectedStudentId;
-          else if (siswaList.length > 0) siswaSelect.value = siswaList[0].id;
           this.loadNilaiRapor();
         } catch (e) {
           if (loadVersion === this.raporListLoadVersion) this.showToast('Gagal memuat daftar santri rapor', 'error');

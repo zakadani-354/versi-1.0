@@ -72,14 +72,11 @@
       body.printing-rapor .print-only {
         display: none !important;
       }
-      body.printing-rapor #rapor-print-header {
-        display: block !important;
-      }
-      body.printing-rapor #rapor-print-capaian {
-        display: block !important;
-      }
       body.printing-rapor #rapor-print-akhlaq-adab {
         display: block !important;
+        /* Halaman 2: mulai dari II. BIDANG AKHLAQUL KARIMAH */
+        page-break-before: always !important;
+        break-before: page !important;
       }
       body.printing-rapor #rapor-print-olahraga-seni {
         display: block !important;
@@ -1372,11 +1369,11 @@
       <!-- TAB 6: RAPORT                                              -->
       <!-- ======================================================== -->
       <section id="tab-rapor" class="tab-pane hidden space-y-4">
-        <div class="bg-white p-4 sm:p-5 rounded-2xl shadow-sm border border-slate-200">
+        <div class="bg-white p-4 sm:p-5 rounded-2xl shadow-sm border border-slate-200 no-print">
           <div>
             <h2 class="text-lg sm:text-xl font-bold text-slate-800 flex items-center gap-2">
               <i class="fa-solid fa-file-lines text-brand-600"></i>
-              <span>Raport 7 Kategori</span>
+              <span>RAPORT HASIL BELAJAR</span>
             </h2>
             <p class="text-xs text-slate-500">Nilai rapor per siswa per mata pelajaran</p>
           </div>
@@ -1484,11 +1481,16 @@
                 3. Alpa&nbsp;&nbsp;&nbsp;&nbsp;<span id="formal-absensi-alpa">0</span>&nbsp;hari
               </div>
             </div>
-            <div class="grid grid-cols-2 gap-8 mt-10 text-sm" style="font-family: Georgia, 'Times New Roman', serif;">
+            <div class="grid grid-cols-3 gap-4 mt-10 text-sm" style="font-family: Georgia, 'Times New Roman', serif;">
               <div class="text-center">
                 <p>Guru Kelas</p>
                 <div class="h-16"></div>
                 <p class="font-bold underline"><span id="formal-teacher-name">-</span></p>
+              </div>
+              <div class="text-center">
+                <p>Koordinator</p>
+                <div class="h-16"></div>
+                <p class="font-bold underline"><span id="formal-coordinator-name">-</span></p>
               </div>
               <div class="text-center">
                 <p>Orang Tua/Wali</p>
@@ -5807,6 +5809,7 @@
 
           document.getElementById('formal-student-name').textContent = student?.nama || '-';
           document.getElementById('formal-teacher-name').textContent = teacherNames || '-';
+          document.getElementById('formal-coordinator-name').textContent = raporRes.koordinator || '-';
           document.getElementById('formal-semester-title').textContent = `SEMESTER ${semester === '2' ? 'GENAP' : 'GANJIL'}`;
           document.getElementById('formal-year-title').textContent = `TA ${tahunAjaran}`;
           document.getElementById('formal-absensi-sakit').textContent = sakit;

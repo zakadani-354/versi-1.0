@@ -1674,6 +1674,7 @@ async function handleRequest(req, res) {
         success: true,
         siswaList,
         kategoriList: MASTER_KATEGORI,
+        koordinator: (db.users.find(user => user.role === 'koordinator') || {}).nama || '-',
         guruList: siswaId && siswaList[0]
           ? db.users
             .filter(user => user.role === 'guru' && normalizeKelas(user.kelas) === normalizeKelas(siswaList[0].kelas))

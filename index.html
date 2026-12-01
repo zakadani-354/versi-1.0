@@ -5345,7 +5345,24 @@
       async loadNilaiRaporMode() {
         const loadVersion = ++this.raporListLoadVersion;
         const kelasFilter = document.getElementById('rapor-filter-kelas');
-        const kelas = this.currentUser.role === 'guru' ? this.currentUser.kelas : (kelasFilter?.value || 'ALL');
+        // Untuk guru: gunakan kelas dari profil, namun tetap tetap filter readonly
+        // Jika kelas guru kosong, gunakan 'ALL' dan tetap tampilkan siswa yang ada
+        let kelas;
+        if (this.currentUser.role === 'guru') {
+          kelas = this.currentUser.kelas || 'ALL';
+          // Pastikan tetap disabled tapi nilai kelas diteruskan
+          if (kelasFilter) {
+            kelasFilter.value = this.currentUser.kelas || '';
+            kelasFilter.disabled = true;
+            kelasFilter.previousElementSibling.classList.add('hidden');
+          }
+        } else {
+          kelas = kelasFilter?.value || 'ALL';
+          if (kelasFilter) {
+            kelasFilter.disabled = false;
+            kelasFilter.previousElementSibling.classList.remove('hidden');
+          }
+        }
         const siswaSelect = document.getElementById('rapor-select-siswa');
         const selectedStudentId = siswaSelect.value;
         try {
@@ -5370,7 +5387,9 @@
           siswaList.forEach(s => {
             siswaSelect.add(new Option(`${s.nama} (${this.formatRaporClass(s.kelas)})`, s.id));
           });
+          // Restore previously selected student if still in list
           if (siswaList.some(s => s.id === selectedStudentId)) siswaSelect.value = selectedStudentId;
+          else if (siswaList.length > 0) siswaSelect.value = siswaList[0].id;
           this.loadNilaiRapor();
         } catch (e) {
           if (loadVersion === this.raporListLoadVersion) this.showToast('Gagal memuat daftar santri rapor', 'error');

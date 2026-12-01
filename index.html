@@ -5409,32 +5409,34 @@
       async loadNilaiRaporMode() {
         const loadVersion = ++this.raporListLoadVersion;
         const kelasFilter = document.getElementById('rapor-filter-kelas');
-        // Selalu gunakan 'ALL' untuk guru agar daftar siswa tampil penuh
-        // Filter kelas tetap tertampil readonly di UI, tapi data siswa tidak difilter
+        // Daftar santri SELALU mengikuti filter kelas yang aktif:
+        // - Guru           : kelas profil guru (readonly, tidak bisa diganti)
+        // - Admin/Koordinator : nilai dropdown filter kelas (termasuk "Semua Kelas")
         let kelas;
-        if (this.currentUser.role === 'guru') {
-          // Guru: tampilkan semua siswa, tetapi catat kelas untuk referensi
-          kelas = 'ALL';
-          // Pastikan filter kelas tetap disabled dengan nilai kelas guru
-          if (kelasFilter) {
-            const guruKelas = this.currentUser.kelas || 'ALL';
-            kelasFilter.value = guruKelas;
+        const applyKelasFilterUI = () => {
+          if (!kelasFilter) return;
+          if (this.currentUser.role === 'guru') {
+            kelasFilter.value = kelas;
             kelasFilter.disabled = true;
-            kelasFilter.previousElementSibling.classList.add('hidden');
-          }
-        } else {
-          // Admin/koordinator: gunakan nilai dari filter
-          kelas = kelasFilter?.value || 'ALL';
-          if (kelasFilter) {
+            if (kelasFilter.previousElementSibling) kelasFilter.previousElementSibling.classList.add('hidden');
+          } else {
             kelasFilter.disabled = false;
-            kelasFilter.previousElementSibling.classList.remove('hidden');
+            if (kelasFilter.previousElementSibling) kelasFilter.previousElementSibling.classList.remove('hidden');
           }
+        };
+        if (this.currentUser.role === 'guru') {
+          kelas = this.currentUser.kelas || 'ALL';
+        } else {
+          kelas = kelasFilter?.value || 'ALL';
         }
+        applyKelasFilterUI();
         const siswaSelect = document.getElementById('rapor-select-siswa');
         const selectedStudentId = siswaSelect.value;
         try {
           const res = await this.api(`/api/siswa?kelas=${encodeURIComponent(kelas)}`);
           if (loadVersion !== this.raporListLoadVersion) return;
+          // Terapkan ulang filter (antisipasi populateSelectOptions meng-reset saat await)
+          applyKelasFilterUI();
           siswaSelect.replaceChildren();
           const siswaList = res.data || [];
           // Tampilkan semua siswa yang diterima dari API

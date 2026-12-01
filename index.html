@@ -451,18 +451,18 @@
       <form id="form-login" onsubmit="app.handleLogin(event)" class="space-y-4 relative z-10">
         <div class="relative">
           <span class="absolute inset-y-0 left-0 pl-4 flex items-center text-[#5A5F5B]">
-            <i class="fa-regular fa-user"></i>
+            <i class="fa-solid fa-user"></i>
           </span>
-          <input type="text" id="login-username" required placeholder="Username or Email" autocomplete="username" class="w-full pl-12 pr-4 py-3.5 bg-[#F4EFE8]/95 backdrop-blur-sm border border-[#D9E1D9] rounded-2xl shadow-[0_10px_28px_rgba(44,48,45,0.08)] focus:outline-none focus:ring-2 focus:ring-[#687F6E] focus:border-[#687F6E] text-sm font-medium text-[#2C302D] placeholder-[#8C8A84] transition">
+          <input type="text" id="login-username" required placeholder="Username" autocomplete="username" class="w-full pl-12 pr-4 py-3.5 bg-[#F4EFE8]/95 backdrop-blur-sm border border-[#D9E1D9] rounded-2xl shadow-[0_10px_28px_rgba(44,48,45,0.08)] focus:outline-none focus:ring-2 focus:ring-[#687F6E] focus:border-[#687F6E] text-sm font-medium text-[#2C302D] placeholder-[#8C8A84] transition">
         </div>
 
         <div class="relative">
           <span class="absolute inset-y-0 left-0 pl-4 flex items-center text-[#5A5F5B]">
-            <i class="fa-regular fa-lock"></i>
+            <i class="fa-solid fa-lock"></i>
           </span>
           <input type="password" id="login-password" required placeholder="Password" autocomplete="current-password" class="w-full pl-12 pr-12 py-3.5 bg-[#F4EFE8]/95 backdrop-blur-sm border border-[#D9E1D9] rounded-2xl shadow-[0_10px_28px_rgba(44,48,45,0.08)] focus:outline-none focus:ring-2 focus:ring-[#687F6E] focus:border-[#687F6E] text-sm font-medium text-[#2C302D] placeholder-[#8C8A84] transition">
           <button type="button" onclick="app.togglePasswordVisibility('login-password', this)" aria-label="Tampilkan atau sembunyikan password" class="absolute inset-y-0 right-0 pr-4 flex items-center text-[#5A5F5B] hover:text-[#2C302D] transition">
-            <i class="fa-regular fa-eye"></i>
+            <i class="fa-solid fa-eye"></i>
           </button>
         </div>
 

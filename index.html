@@ -812,8 +812,10 @@
             <p class="text-xs text-slate-500">Input kehadiran harian dan riwayat absensi kelas</p>
           </div>
 
-          <!-- Pilihan Tanggal, Kelas, dan Kelompok -->
+          <!-- Pilihan Bulan, Tanggal, Kelas, dan Kelompok -->
           <div class="flex flex-wrap items-center gap-2">
+            <input type="month" id="presensi-input-bulan" aria-label="Bulan input presensi" onchange="app.handlePresensiMonthChange()" class="text-xs font-semibold bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 outline-none focus:ring-2 focus:ring-brand-500">
+
             <input type="date" id="presensi-input-tanggal" onchange="app.loadPresensiInput()" class="text-xs font-semibold bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 outline-none focus:ring-2 focus:ring-brand-500">
 
             <select id="presensi-filter-kelas" aria-label="Filter kelas presensi" onchange="app.handlePresensiFilterChange()" class="text-xs font-semibold bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 outline-none focus:ring-2 focus:ring-brand-500">
@@ -3267,9 +3269,6 @@
           btnInput.className = 'px-4 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition';
           viewHistory.classList.remove('hidden');
           viewInput.classList.add('hidden');
-          if (!document.getElementById('presensi-filter-kelas').value) {
-            document.getElementById('presensi-filter-kelas').value = 'ALL';
-          }
           if (!document.getElementById('presensi-filter-kelompok').value) {
             document.getElementById('presensi-filter-kelompok').value = 'ALL';
           }
@@ -3286,13 +3285,55 @@
         this.loadPresensiInput();
       },
 
+      // Pemilih bulan pada form input presensi: pindahkan tanggal aktif ke bulan terpilih
+      handlePresensiMonthChange() {
+        const bulanInput = document.getElementById('presensi-input-bulan');
+        const tglInput = document.getElementById('presensi-input-tanggal');
+        const bulan = bulanInput ? bulanInput.value : '';
+        if (!bulan || !/^\d{4}-\d{2}$/.test(bulan)) return;
+
+        const today = new Date().toISOString().substring(0, 10);
+        // Jika tanggal aktif masih dalam bulan terpilih, biarkan (hari tetap sama).
+        // Jika pindah bulan: pakai hari ini bila jatuh di bulan itu, kalau tidak pakai tanggal 1.
+        if (!tglInput.value || !tglInput.value.startsWith(bulan)) {
+          tglInput.value = today.startsWith(bulan) ? today : `${bulan}-01`;
+        }
+        this.loadPresensiInput();
+      },
+
+      // Penentuan kelas presensi sesuai peran (dipakai mode input & riwayat):
+      // - Guru           : SELALU kelas profil (readonly) -> daftar santri & presensinya nyambung
+      // - Admin/Koordinator : nilai dropdown filter (termasuk "Semua Kelas")
+      resolvePresensiKelas() {
+        const kelasEl = document.getElementById('presensi-filter-kelas');
+        if (this.currentUser && this.currentUser.role === 'guru') {
+          const kelasGuru = this.currentUser.kelas || 'ALL';
+          if (kelasEl) {
+            kelasEl.value = kelasGuru;
+            kelasEl.disabled = true;
+            kelasEl.classList.add('bg-slate-100', 'cursor-not-allowed');
+          }
+          return kelasGuru;
+        }
+        // Admin/Koordinator: pastikan filter selalu aktif (idempoten saat akun berganti)
+        if (kelasEl) {
+          if (!kelasEl.value) kelasEl.value = 'ALL';
+          kelasEl.disabled = false;
+          kelasEl.classList.remove('bg-slate-100', 'cursor-not-allowed');
+        }
+        return kelasEl ? (kelasEl.value || 'ALL') : 'ALL';
+      },
+
       async loadPresensiInput() {
         const tglInput = document.getElementById('presensi-input-tanggal');
         if (!tglInput.value) {
           tglInput.value = new Date().toISOString().substring(0, 10);
         }
         const tanggal = tglInput.value;
-        const kelas = document.getElementById('presensi-filter-kelas').value;
+        // Sinkronkan pemilih bulan dengan tanggal yang sedang aktif
+        const bulanInput = document.getElementById('presensi-input-bulan');
+        if (bulanInput && tanggal) bulanInput.value = tanggal.substring(0, 7);
+        const kelas = this.resolvePresensiKelas();
         const kelompok = document.getElementById('presensi-filter-kelompok').value;
 
         // Ambil data siswa di kelas tersebut & presensi tanggal tersebut
@@ -3397,7 +3438,7 @@
 
       async saveBatchPresensi() {
         const tanggal = document.getElementById('presensi-input-tanggal').value;
-        const kelas = document.getElementById('presensi-filter-kelas').value;
+        const kelas = this.resolvePresensiKelas();
 
         if (!this.presensiInputData || this.presensiInputData.length === 0) {
           this.showToast('Tidak ada data presensi untuk disimpan', 'error');
@@ -3419,18 +3460,15 @@
       },
 
       async loadPresensiHistory() {
-        const kelasEl = document.getElementById('presensi-filter-kelas');
         const kelompokEl = document.getElementById('presensi-filter-kelompok');
         const tanggal = document.getElementById('presensi-history-date-filter')?.value || '';
 
-        if (kelasEl && !kelasEl.value) {
-          kelasEl.value = 'ALL';
-        }
         if (kelompokEl && !kelompokEl.value) {
           kelompokEl.value = 'ALL';
         }
 
-        const kelas = kelasEl ? (kelasEl.value || 'ALL') : 'ALL';
+        // Kelas mengikuti peran (guru terkunci ke kelasnya sendiri)
+        const kelas = this.resolvePresensiKelas();
         const kelompok = kelompokEl ? (kelompokEl.value || 'ALL') : 'ALL';
 
         try {
@@ -3528,7 +3566,7 @@
           return;
         }
         const [year, month] = monthValue.split('-');
-        const kelas = document.getElementById('presensi-filter-kelas')?.value || 'ALL';
+        const kelas = this.resolvePresensiKelas();
         const kelompok = document.getElementById('presensi-filter-kelompok')?.value || 'ALL';
         const query = `kelas=${encodeURIComponent(kelas)}&kelompok=${encodeURIComponent(kelompok)}`;
         this.presensiExportMonth = monthValue;

@@ -1204,7 +1204,9 @@ async function handleRequest(req, res) {
   if (pathname === '/api/siswa') {
     if (method === 'GET') {
       let { kelas, kelompok, q } = query;
-      if (isGuruBiasa(currentUser)) {
+      // Jika kelas='ALL', jangan overriden oleh role guru, tampilkan semua siswa
+      // Jika kelas spesifik (bukan ALL), maka guru hanya bisa mengakses kelas sendiri
+      if (isGuruBiasa(currentUser) && kelas !== 'ALL') {
         kelas = currentUser.kelas;
       }
 

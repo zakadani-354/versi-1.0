@@ -4103,7 +4103,8 @@
         const siswaSelect = document.getElementById('monthly-select-siswa');
         if (siswaSelect) {
           const currentSiswa = siswaSelect.value;
-          siswaSelect.innerHTML = '<option value="">Pilih Santri</option>' + filteredSiswa.map(s => `
+          // Mulai dengan opsi "Semua Santri" lalu daftar santri filter
+          siswaSelect.innerHTML = '<option value="ALL">Semua Santri</option>' + '<option value="">Pilih Santri</option>' + filteredSiswa.map(s => `
             <option value="${escapeHtml(s.id)}" ${currentSiswa === String(s.id) ? 'selected' : ''}>${escapeHtml(s.nama)}</option>
           `).join('');
           // Jika santri sebelumnya tidak ada dalam filter baru, reset pilihan

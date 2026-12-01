@@ -851,6 +851,32 @@ async function handleRequest(req, res) {
       attendanceByStudent.get(studentId).push(record);
     });
 
+    // Rekap Pencapaian Target Materi sesuai filter bulan terpilih
+    // Catatan: monthPrefixes di atas hanya Jul-Des (rentang semester, untuk presensi).
+    // Untuk pencapaian target, "Semua Bulan" berarti seluruh 12 bulan pada tahun terpilih.
+    const penilaianMonthPrefixes = bulan === 'ALL'
+      ? Array.from({ length: 12 }, (_, index) => `${tahun}-${String(index + 1).padStart(2, '0')}`)
+      : [`${tahun}-${bulan}`];
+    const recordMonthKey = record => record.bulan || (record.tanggal ? String(record.tanggal).slice(0, 7) : '');
+    const penilaianPeriode = db.penilaian.filter(record =>
+      penilaianMonthPrefixes.some(prefix => recordMonthKey(record).startsWith(prefix))
+    );
+    // Ambil status terakhir tiap (siswa, target) agar satu target tidak dihitung ganda
+    // ketika dinilai pada bulan yang berbeda-beda
+    const latestPenilaianByKey = new Map();
+    penilaianPeriode.forEach(record => {
+      const key = `${record.siswaId}|${record.targetId}`;
+      const current = latestPenilaianByKey.get(key);
+      const month = recordMonthKey(record);
+      const updated = record.updatedAt || record.tanggal || '';
+      const currentMonth = current ? recordMonthKey(current) : '';
+      const currentUpdated = current ? (current.updatedAt || current.tanggal || '') : '';
+      if (!current || month > currentMonth || (month === currentMonth && updated > currentUpdated)) {
+        latestPenilaianByKey.set(key, record);
+      }
+    });
+    const penilaianTerakhir = [...latestPenilaianByKey.values()];
+
     // Rekap Per Siswa
     const perSiswa = siswaFiltered.map(s => {
       const siswaPresensi = attendanceByStudent.get(normalizeKey(s.id)) || [];
@@ -861,10 +887,16 @@ async function handleRequest(req, res) {
       const sAlpa = siswaPresensi.filter(p => (p.status || '').toLowerCase() === 'alpa').length;
       const persen = totalSesi > 0 ? Math.round((sHadir / totalSesi) * 100) : 0;
 
-      // Hitung pencapaian target materi siswa
+      // Hitung pencapaian target materi siswa (hanya penilaian pada periode bulan terpilih)
       const targetKelas = db.targetMateri.filter(t => t.kelas === s.kelas);
-      const targetIds = targetKelas.map(t => t.id);
-      const tuntasCount = db.penilaian.filter(pen => pen.siswaId === s.id && targetIds.includes(pen.targetId) && pen.status === 'Tuntas').length;
+      const targetIds = new Set(targetKelas.map(t => t.id));
+      const tuntasIds = new Set();
+      penilaianTerakhir.forEach(pen => {
+        if (pen.siswaId === s.id && targetIds.has(pen.targetId) && String(pen.status).toLowerCase() === 'tuntas') {
+          tuntasIds.add(pen.targetId);
+        }
+      });
+      const tuntasCount = tuntasIds.size;
       const targetPersen = targetKelas.length > 0 ? Math.round((tuntasCount / targetKelas.length) * 100) : 0;
 
       return {
@@ -884,20 +916,13 @@ async function handleRequest(req, res) {
       };
     });
 
-    // Rekap Pencapaian Target Kelas & Kelompok
-    const targetKelasTotal = db.targetMateri.filter(t => !kelas || kelas === 'ALL' || t.kelas === kelas).length;
-    let targetTercapaiTotal = 0;
-    siswaFiltered.forEach(s => {
-      const tKelas = db.targetMateri.filter(t => t.kelas === s.kelas);
-      const tIds = tKelas.map(t => t.id);
-      targetTercapaiTotal += db.penilaian.filter(pen => pen.siswaId === s.id && tIds.includes(pen.targetId) && pen.status === 'Tuntas').length;
-    });
-
-    const targetMaxPossible = siswaFiltered.reduce((acc, s) => {
-      return acc + db.targetMateri.filter(t => t.kelas === s.kelas).length;
-    }, 0);
-
-    const persenTargetGlobal = targetMaxPossible > 0 ? Math.round((targetTercapaiTotal / targetMaxPossible) * 100) : 0;
+    // Rata-rata pencapaian target materi SELURUH santri terfilter (bukan akumulasi/jumlah).
+    // Tiap santri dihitung persentasenya dulu, baru dirata-ratakan.
+    // Santri tanpa target materi tidak ikut agar tidak menekan rata-rata.
+    const siswaWithTarget = perSiswa.filter(s => s.totalTarget > 0);
+    const persenTargetGlobal = siswaWithTarget.length > 0
+      ? Math.round(siswaWithTarget.reduce((acc, s) => acc + s.targetPersen, 0) / siswaWithTarget.length)
+      : 0;
 
     return sendJSON(res, 200, {
       success: true,

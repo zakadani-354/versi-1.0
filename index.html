@@ -92,6 +92,19 @@
       body.printing-rapor #rapor-print-formal {
         display: block !important;
       }
+      /* Cetak massal rapor */
+      body.printing-rapor #rapor-print-multi { display: block !important; }
+      body.printing-rapor-multi #rapor-print-formal { display: none !important; }
+      body.printing-rapor-multi #rapor-print-multi { display: block !important; }
+      body.printing-rapor-multi #rapor-print-multi .rapor-print-formal { display: block !important; }
+      body.printing-rapor-multi #rapor-print-multi .rapor-print-formal {
+        page-break-after: always !important;
+        break-after: page !important;
+      }
+      body.printing-rapor-multi #rapor-print-multi .rapor-print-formal:last-child {
+        page-break-after: auto !important;
+        break-after: auto !important;
+      }
       /* Cetak rapor: buang sisa padding/layout layar agar TIDAK menghasilkan halaman kosong ke-3.
          body & #view-app aslinya flex-col -> pagination Chrome bisa bikin halaman kosong. Paksa block. */
       body.printing-rapor,
@@ -1405,7 +1418,8 @@
                 <option value="ALL">Semua Kelas</option>
               </select>
               <label class="text-xs font-bold text-neutral-600">Pilih Santri:</label>
-              <select id="rapor-select-siswa" onchange="app.loadNilaiRapor()" class="text-xs font-bold bg-neutral-50 border border-neutral-300 rounded-xl px-3 py-2 outline-none focus:ring-2 focus:ring-brand-500"></select>
+              <select id="rapor-select-siswa" multiple size="5" onchange="app.loadNilaiRapor()" class="text-xs font-bold bg-neutral-50 border border-neutral-300 rounded-xl px-3 py-2 outline-none focus:ring-2 focus:ring-brand-500"></select>
+              <p class="text-[10px] text-neutral-500 mt-1">Pilih satu nama atau beberapa nama (Ctrl/Cmd + klik) lalu Cetak Raport.</p>
             </div>
             <button onclick="app.printRapor()" class="px-3.5 py-2 bg-neutral-800 hover:bg-neutral-900 text-white rounded-xl text-xs font-bold flex items-center gap-1.5 shadow-sm transition active:scale-95">
               <i class="fa-solid fa-print"></i>
@@ -5817,10 +5831,70 @@
         return map[grade] || map.D;
       },
 
+      // Cetak rapor: pilih 1 nama atau beberapa nama sekaligus
       async printRapor() {
+        const selectedIds = this.getSelectedRaporIds();
+        if (selectedIds.length === 0) {
+          this.showToast('Pilih minimal satu santri untuk dicetak', 'error');
+          return;
+        }
+        const { semester, tahunAjaran } = this.getAcademicParams();
+        const formal = document.getElementById('rapor-print-formal');
+        let multi = document.getElementById('rapor-print-multi');
+        if (!multi) {
+          multi = document.createElement('div');
+          multi.id = 'rapor-print-multi';
+          formal.parentNode.insertBefore(multi, formal);
+        }
+        multi.innerHTML = '';
+        multi.classList.remove('hidden');
+
+        // Single print uses original element; multi print builds pages
+        if (selectedIds.length === 1) {
+          await this.prepareRaporPrint(selectedIds[0], semester, tahunAjaran);
+          document.body.classList.add('printing-rapor');
+          window.print();
+          window.setTimeout(() => document.body.classList.remove('printing-rapor'), 3000);
+          return;
+        }
+
+        // Multi print: siapkan tiap siswa lalu kumpulkan halaman
+        const originalDisplay = formal.style.display;
+        formal.style.display = 'none';
+        for (const siswaId of selectedIds) {
+          await this.prepareRaporPrint(siswaId, semester, tahunAjaran);
+          const clone = formal.cloneNode(true);
+          clone.removeAttribute('id');
+          clone.classList.add('rapor-print-formal');
+          clone.style.display = 'block';
+          multi.appendChild(clone);
+        }
+        formal.style.display = originalDisplay || '';
+        document.body.classList.add('printing-rapor', 'printing-rapor-multi');
+        window.print();
+        window.setTimeout(() => {
+          document.body.classList.remove('printing-rapor', 'printing-rapor-multi');
+          multi.innerHTML = '';
+          multi.classList.add('hidden');
+        }, 3000);
+      },
+
+      getSelectedRaporIds() {
+        const select = document.getElementById('rapor-select-siswa');
+        if (!select) return [];
+        // Native multi-select
+        if (select.multiple) return Array.from(select.selectedOptions).map(o => o.value).filter(Boolean);
+        // Fallback checkbox list if present
+        const checked = Array.from(document.querySelectorAll('.rapor-name-check:checked')).map(el => el.value);
+        if (checked.length) return checked;
+        return select.value ? [select.value] : [];
+      },
+
+      async prepareRaporPrint(siswaId, semester, tahunAjaran) {
         try {
-          const siswaId = document.getElementById('rapor-select-siswa').value;
-          const { semester, tahunAjaran } = this.getAcademicParams();
+          const { semester: sem, tahunAjaran: ta } = this.getAcademicParams();
+          semester = semester || sem;
+          tahunAjaran = tahunAjaran || ta;
           const [capaianRes, raporRes, presensiRes] = await Promise.all([
             this.api(`/api/penilaian?siswaId=${siswaId}&semester=${semester}&tahunAjaran=${encodeURIComponent(tahunAjaran)}`),
             this.api(`/api/nilai-rapor?siswaId=${siswaId}&semester=${semester}&tahunAjaran=${encodeURIComponent(tahunAjaran)}`),
@@ -5914,10 +5988,6 @@
               </tr>`;
           });
           this.updateRaporPeriod();
-          document.body.classList.add('printing-rapor');
-          window.print();
-          // Tahan class sampai dialog benar-benar selesai, agar preview tidak reload layout layar
-          window.setTimeout(() => document.body.classList.remove('printing-rapor'), 3000);
         } catch (e) {
           this.showToast(e.message || 'Gagal menyiapkan cetak raport', 'error');
         }

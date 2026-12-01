@@ -1,3 +1,99 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+/* ============================================================
+   Natural Neutral Design System
+   ============================================================ */
+@layer base {
+  :root {
+    --nn-bg: #F5F4F0;
+    --nn-surface: #FFFFFF;
+    --nn-cream: #FAF9F6;
+    --nn-beige: #E3DDD3;
+    --nn-linen: #EAE5DC;
+    --nn-sage: #8E9B82;
+    --nn-sage-dark: #7A876E;
+    --nn-text: #5C5852;
+    --nn-charcoal: #33312E;
+    --nn-muted: #8C8881;
+    --nn-border: #D6D1C9;
+    --nn-shadow: 0 8px 24px rgba(92, 88, 82, 0.06);
+  }
+
+  html, body {
+    background-color: var(--nn-bg);
+    color: var(--nn-text);
+  }
+
+  body {
+    font-family: 'Plus Jakarta Sans', 'Inter', 'DM Sans', sans-serif;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    color: var(--nn-charcoal);
+    letter-spacing: 0.01em;
+  }
+
+  input, select, textarea {
+    background-color: var(--nn-cream) !important;
+    border-color: var(--nn-border) !important;
+    color: var(--nn-text) !important;
+    border-radius: 8px !important;
+  }
+
+  input::placeholder, textarea::placeholder {
+    color: var(--nn-muted) !important;
+  }
+
+  input:focus, select:focus, textarea:focus {
+    border-color: var(--nn-sage) !important;
+    box-shadow: 0 0 0 3px rgba(142, 155, 130, 0.18) !important;
+  }
+
+  input[type="checkbox"], input[type="radio"] {
+    accent-color: var(--nn-sage) !important;
+  }
+
+  ::-webkit-scrollbar-track { background: var(--nn-bg); }
+  ::-webkit-scrollbar-thumb { background: var(--nn-beige); }
+  ::-webkit-scrollbar-thumb:hover { background: var(--nn-muted); }
+}
+
+@layer components {
+  /* Navbar: softly elevated white bar */
+  header.no-print {
+    background-color: var(--nn-surface) !important;
+    border-bottom-color: var(--nn-beige) !important;
+    box-shadow: var(--nn-shadow);
+  }
+
+  /* Cards */
+  .bg-white.rounded-2xl,
+  .bg-white.rounded-xl,
+  .bg-white.rounded-lg {
+    box-shadow: var(--nn-shadow);
+    border-color: var(--nn-beige);
+  }
+
+  /* Primary buttons */
+  .bg-brand-600 {
+    background-color: var(--nn-sage) !important;
+  }
+  .hover\:bg-brand-700:hover {
+    background-color: var(--nn-sage-dark) !important;
+  }
+
+  /* Secondary / ghost feel */
+  .bg-neutral-50:hover,
+  .hover\:bg-neutral-100:hover {
+    background-color: var(--nn-linen) !important;
+  }
+
+  /* Icons slightly thinner look */
+  .fa-solid, .fa-regular, .fa-brands {
+    opacity: 0.92;
+  }
+}

@@ -3,113 +3,141 @@
 @tailwind utilities;
 
 /* ============================================================
-   CALM / KIT — minimalist organic design system
+   Soft Neumorphic Warm Neutral Design System (internal app)
+   Login page remains separately styled under body.login-page.
    ============================================================ */
 @layer base {
   :root {
-    --ck-sage: #687F6E;
-    --ck-sage-dark: #576B5C;
-    --ck-moss: #A7B8A7;
-    --ck-mist: #D9E1D9;
-    --ck-ivory: #F4EFE8;
-    --ck-sand: #C9BDAF;
-    --ck-canvas: #EFECE6;
-    --ck-charcoal: #2C302D;
-    --ck-muted: #6E736F;
-    --ck-placeholder: #8C8A84;
-    --ck-border: #D9E1D9;
-    --ck-shadow: 0 10px 30px rgba(44, 48, 45, 0.06);
+    --nn-canvas: #EFECE6;
+    --nn-raised: #F6F3ED;
+    --nn-inset: #E6E0D5;
+    --nn-accent: #234B54;
+    --nn-accent-hover: #1B3B42;
+    --nn-accent-pressed: #163036;
+    --nn-taupe: #C5B9A5;
+    --nn-text: #24292A;
+    --nn-muted: #6C6B66;
+    --nn-disabled: #D8D2C7;
+    --nn-disabled-text: #9A968E;
+    --nn-error: #B84A39;
+    --nn-border-light: rgba(255, 255, 255, 0.6);
+    --nn-shadow-raised: -4px -4px 10px rgba(255, 255, 255, 0.8), 6px 6px 14px rgba(163, 154, 140, 0.25);
+    --nn-shadow-inset: inset 2px 2px 5px rgba(163, 154, 140, 0.28), inset -2px -2px 5px rgba(255, 255, 255, 0.75);
+    --nn-shadow-raised-sm: -3px -3px 8px rgba(255,255,255,0.75), 4px 4px 10px rgba(163,154,140,0.22);
   }
 
-  html, body {
-    background-color: var(--ck-canvas);
-    color: var(--ck-charcoal);
-  }
-
-  body {
+  body:not(.login-page) {
+    background-color: var(--nn-canvas) !important;
+    color: var(--nn-text);
     font-family: 'Inter', system-ui, sans-serif;
-    line-height: 1.6;
+    line-height: 1.5;
     -webkit-font-smoothing: antialiased;
   }
 
-  h1, h2, h3, h4, h5, h6 {
-    color: var(--ck-charcoal);
+  body:not(.login-page) h1, body:not(.login-page) h2, body:not(.login-page) h3,
+  body:not(.login-page) h4, body:not(.login-page) h5, body:not(.login-page) h6 {
+    color: var(--nn-text);
     font-weight: 600;
-    letter-spacing: -0.01em;
   }
 
-  input, select, textarea {
-    background-color: var(--ck-ivory) !important;
-    border-color: var(--ck-border) !important;
-    color: var(--ck-charcoal) !important;
-    border-radius: 12px !important;
-  }
-
-  input::placeholder, textarea::placeholder {
-    color: var(--ck-placeholder) !important;
-  }
-
-  input:focus, select:focus, textarea:focus {
-    border-color: var(--ck-sage) !important;
-    box-shadow: 0 0 0 3px rgba(104, 127, 110, 0.18) !important;
-  }
-
-  input[type="checkbox"], input[type="radio"] {
-    accent-color: var(--ck-sage) !important;
-  }
-
-  ::-webkit-scrollbar-track { background: var(--ck-canvas); }
-  ::-webkit-scrollbar-thumb { background: var(--ck-mist); }
-  ::-webkit-scrollbar-thumb:hover { background: var(--ck-moss); }
+  ::-webkit-scrollbar-track { background: var(--nn-canvas); }
+  ::-webkit-scrollbar-thumb { background: #D8D2C7; }
+  ::-webkit-scrollbar-thumb:hover { background: #9A968E; }
 }
 
 @layer components {
-  /* Navbar: clean floating bar */
-  header.no-print {
-    background-color: var(--ck-ivory) !important;
-    border-bottom-color: var(--ck-mist) !important;
-    box-shadow: var(--ck-shadow);
+  /* ---- App shell / header / cards ---- */
+  body:not(.login-page) header.no-print {
+    background-color: var(--nn-raised) !important;
+    border-bottom-color: var(--nn-border-light) !important;
+    box-shadow: var(--nn-shadow-raised);
   }
 
-  /* Cards & surfaces in warm ivory */
-  .bg-white {
-    background-color: var(--ck-ivory) !important;
+  body:not(.login-page) .bg-white {
+    background-color: var(--nn-raised) !important;
   }
-  .bg-white.rounded-2xl,
-  .bg-white.rounded-xl,
-  .bg-white.rounded-lg {
-    border-color: var(--ck-mist) !important;
-    box-shadow: var(--ck-shadow);
-    border-radius: 20px;
-  }
-
-  /* Primary buttons */
-  .bg-brand-600 {
-    background-color: var(--ck-sage) !important;
-    border-radius: 9999px !important;
-  }
-  .hover\:bg-brand-700:hover {
-    background-color: var(--ck-sage-dark) !important;
+  body:not(.login-page) .bg-white.rounded-2xl,
+  body:not(.login-page) .bg-white.rounded-xl,
+  body:not(.login-page) .bg-white.rounded-lg,
+  body:not(.login-page) .bg-neutral-50.rounded-2xl,
+  body:not(.login-page) .bg-neutral-50.rounded-xl {
+    background-color: var(--nn-raised) !important;
+    border-color: var(--nn-border-light) !important;
+    border-radius: 16px;
+    box-shadow: var(--nn-shadow-raised);
   }
 
-  /* Secondary / soft surfaces */
-  .bg-neutral-50, .bg-neutral-100 {
-    background-color: var(--ck-ivory) !important;
+  body:not(.login-page) .bg-neutral-50,
+  body:not(.login-page) .bg-neutral-100 {
+    background-color: var(--nn-canvas) !important;
   }
-  .bg-neutral-100:hover, .hover\:bg-neutral-100:hover {
-    background-color: var(--ck-mist) !important;
+  body:not(.login-page) .bg-neutral-100.rounded-xl,
+  body:not(.login-page) .bg-neutral-200.rounded-xl {
+    background-color: var(--nn-inset) !important;
+    box-shadow: var(--nn-shadow-inset);
+    border: 0 !important;
   }
-  .border-neutral-300 { border-color: var(--ck-mist) !important; }
 
-  /* Muted eyebrows / labels */
-  .text-neutral-500 { color: var(--ck-muted) !important; }
-  .text-neutral-600 { color: var(--ck-muted) !important; }
-  .text-neutral-700, .text-neutral-800, .text-neutral-900 { color: var(--ck-charcoal) !important; }
+  /* ---- Primary buttons ---- */
+  body:not(.login-page) .bg-brand-600,
+  body:not(.login-page) .bg-brand-700 {
+    background-color: var(--nn-accent) !important;
+    color: var(--nn-raised) !important;
+    border-radius: 12px !important;
+    box-shadow: 0 4px 10px rgba(35, 75, 84, 0.28);
+  }
+  body:not(.login-page) .hover\:bg-brand-700:hover,
+  body:not(.login-page) .hover\:bg-brand-800:hover {
+    background-color: var(--nn-accent-hover) !important;
+  }
+  body:not(.login-page) .bg-brand-600:active { background-color: var(--nn-accent-pressed) !important; }
+  body:not(.login-page) button:disabled, body:not(.login-page) .disabled {
+    background-color: var(--nn-disabled) !important;
+    color: var(--nn-disabled-text) !important;
+    box-shadow: none !important;
+  }
 
-  /* Pill toggle-ish */
-  .rounded-full.bg-brand-600 { background-color: var(--ck-sage) !important; }
+  /* ---- Forms / recessed inputs ---- */
+  body:not(.login-page) input:not([type="checkbox"]):not([type="radio"]),
+  body:not(.login-page) select,
+  body:not(.login-page) textarea {
+    background-color: var(--nn-inset) !important;
+    border: 0 !important;
+    border-radius: 8px !important;
+    color: var(--nn-text) !important;
+    box-shadow: var(--nn-shadow-inset) !important;
+  }
+  body:not(.login-page) input::placeholder, body:not(.login-page) textarea::placeholder {
+    color: var(--nn-muted) !important;
+  }
+  body:not(.login-page) input:focus, body:not(.login-page) select:focus, body:not(.login-page) textarea:focus {
+    outline: 2px solid var(--nn-accent) !important;
+    outline-offset: 1px;
+    border: 2px solid var(--nn-accent) !important;
+  }
+  body:not(.login-page) .error-border, body:not(.login-page) [aria-invalid="true"] {
+    border: 2px solid var(--nn-error) !important;
+  }
 
-  /* Icons: consistent Font Awesome 6.4.2 solid style */
+  body:not(.login-page) input[type="checkbox"], body:not(.login-page) input[type="radio"] {
+    accent-color: var(--nn-accent) !important;
+  }
+
+  /* ---- Feedback surfaces ---- */
+  body:not(.login-page) #login-alert,
+  body:not(.login-page) [role="alert"] {
+    background-color: var(--nn-raised) !important;
+    border: 1px solid var(--nn-border-light) !important;
+    border-radius: 12px;
+    box-shadow: var(--nn-shadow-raised-sm);
+  }
+
+  /* ---- Progress tracks ---- */
+  body:not(.login-page) progress { background-color: var(--nn-inset); border-radius: 9999px; }
+  body:not(.login-page) progress::-webkit-progress-bar { background-color: var(--nn-inset); border-radius: 9999px; }
+  body:not(.login-page) progress::-webkit-progress-value { background-color: var(--nn-accent); border-radius: 9999px; }
+
+  /* ---- Icons: consistent Font Awesome 6.4.2 solid style ---- */
   .fa-solid, .fa-regular, .fa-brands, i[class*="fa-"] {
     opacity: 1;
     color: currentColor;
@@ -119,10 +147,7 @@
 }
 
 @layer utilities {
-  .eyebrow {
-    font-size: 11px;
-    letter-spacing: 0.18em;
-    text-transform: uppercase;
-    color: var(--ck-muted);
-  }
+  .raised { box-shadow: var(--nn-shadow-raised); background-color: var(--nn-raised); border-radius: 16px; }
+  .inset { box-shadow: var(--nn-shadow-inset); background-color: var(--nn-inset); border-radius: 8px; }
+  .eyebrow { font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--nn-muted); }
 }

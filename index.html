@@ -4475,16 +4475,25 @@
       },
 
       async loadMateriDashboard() {
+        const kelasEl = document.getElementById('materi-dashboard-filter-kelas');
+        // Jika role guru, selalu gunakan kelas profil, abaikan pilihan filter (karena filter disable)
+        let kelas;
+        if (this.currentUser && this.currentUser.role === 'guru') {
+          kelas = this.currentUser.kelas;
+          kelasEl.value = kelas;
+        } else {
+          kelas = kelasEl.value || 'ALL';
+        }
         const { semester, tahunAjaran } = this.getAcademicParams();
         // Baca bulan dari select filter (bukan dari getEvaluationMonth)
         const bulanSelect = document.getElementById('materi-dashboard-filter-bulan');
         const selectedBulan = bulanSelect ? bulanSelect.value : 'ALL';
         // Jika "Semua Bulan", kirim parameter bulan kosong agar API mengembalikan semua data
         const apiBulan = selectedBulan === 'ALL' ? '' : selectedBulan;
-        const requestKey = JSON.stringify({ semester, tahunAjaran, bulan: selectedBulan });
+        const requestKey = JSON.stringify({ semester, tahunAjaran, kelas, bulan: selectedBulan });
         this.materiDashboardRequestKey = requestKey;
         try {
-          const res = await this.api(`/api/penilaian?kelas=ALL&semester=${semester}&tahunAjaran=${encodeURIComponent(tahunAjaran)}&bulan=${encodeURIComponent(apiBulan)}`);
+          const res = await this.api(`/api/penilaian?kelas=${kelas}&semester=${semester}&tahunAjaran=${encodeURIComponent(tahunAjaran)}&bulan=${encodeURIComponent(apiBulan)}`);
           if (this.materiDashboardRequestKey !== requestKey) return;
           if (!res.success) throw new Error(res.message || 'Respons data dashboard tidak valid');
           await this.loadLibrary('chart');

@@ -3,97 +3,123 @@
 @tailwind utilities;
 
 /* ============================================================
-   Natural Neutral Design System
+   CALM / KIT — minimalist organic design system
    ============================================================ */
 @layer base {
   :root {
-    --nn-bg: #F5F4F0;
-    --nn-surface: #FFFFFF;
-    --nn-cream: #FAF9F6;
-    --nn-beige: #E3DDD3;
-    --nn-linen: #EAE5DC;
-    --nn-sage: #8E9B82;
-    --nn-sage-dark: #7A876E;
-    --nn-text: #5C5852;
-    --nn-charcoal: #33312E;
-    --nn-muted: #8C8881;
-    --nn-border: #D6D1C9;
-    --nn-shadow: 0 8px 24px rgba(92, 88, 82, 0.06);
+    --ck-sage: #687F6E;
+    --ck-sage-dark: #576B5C;
+    --ck-moss: #A7B8A7;
+    --ck-mist: #D9E1D9;
+    --ck-ivory: #F4EFE8;
+    --ck-sand: #C9BDAF;
+    --ck-canvas: #EFECE6;
+    --ck-charcoal: #2C302D;
+    --ck-muted: #6E736F;
+    --ck-placeholder: #8C8A84;
+    --ck-border: #D9E1D9;
+    --ck-shadow: 0 10px 30px rgba(44, 48, 45, 0.06);
   }
 
   html, body {
-    background-color: var(--nn-bg);
-    color: var(--nn-text);
+    background-color: var(--ck-canvas);
+    color: var(--ck-charcoal);
   }
 
   body {
-    font-family: 'Plus Jakarta Sans', 'Inter', 'DM Sans', sans-serif;
+    font-family: 'Inter', system-ui, sans-serif;
     line-height: 1.6;
     -webkit-font-smoothing: antialiased;
   }
 
   h1, h2, h3, h4, h5, h6 {
-    color: var(--nn-charcoal);
-    letter-spacing: 0.01em;
+    color: var(--ck-charcoal);
+    font-weight: 600;
+    letter-spacing: -0.01em;
   }
 
   input, select, textarea {
-    background-color: var(--nn-cream) !important;
-    border-color: var(--nn-border) !important;
-    color: var(--nn-text) !important;
-    border-radius: 8px !important;
+    background-color: var(--ck-ivory) !important;
+    border-color: var(--ck-border) !important;
+    color: var(--ck-charcoal) !important;
+    border-radius: 12px !important;
   }
 
   input::placeholder, textarea::placeholder {
-    color: var(--nn-muted) !important;
+    color: var(--ck-placeholder) !important;
   }
 
   input:focus, select:focus, textarea:focus {
-    border-color: var(--nn-sage) !important;
-    box-shadow: 0 0 0 3px rgba(142, 155, 130, 0.18) !important;
+    border-color: var(--ck-sage) !important;
+    box-shadow: 0 0 0 3px rgba(104, 127, 110, 0.18) !important;
   }
 
   input[type="checkbox"], input[type="radio"] {
-    accent-color: var(--nn-sage) !important;
+    accent-color: var(--ck-sage) !important;
   }
 
-  ::-webkit-scrollbar-track { background: var(--nn-bg); }
-  ::-webkit-scrollbar-thumb { background: var(--nn-beige); }
-  ::-webkit-scrollbar-thumb:hover { background: var(--nn-muted); }
+  ::-webkit-scrollbar-track { background: var(--ck-canvas); }
+  ::-webkit-scrollbar-thumb { background: var(--ck-mist); }
+  ::-webkit-scrollbar-thumb:hover { background: var(--ck-moss); }
 }
 
 @layer components {
-  /* Navbar: softly elevated white bar */
+  /* Navbar: clean floating bar */
   header.no-print {
-    background-color: var(--nn-surface) !important;
-    border-bottom-color: var(--nn-beige) !important;
-    box-shadow: var(--nn-shadow);
+    background-color: var(--ck-ivory) !important;
+    border-bottom-color: var(--ck-mist) !important;
+    box-shadow: var(--ck-shadow);
   }
 
-  /* Cards */
+  /* Cards & surfaces in warm ivory */
+  .bg-white {
+    background-color: var(--ck-ivory) !important;
+  }
   .bg-white.rounded-2xl,
   .bg-white.rounded-xl,
   .bg-white.rounded-lg {
-    box-shadow: var(--nn-shadow);
-    border-color: var(--nn-beige);
+    border-color: var(--ck-mist) !important;
+    box-shadow: var(--ck-shadow);
+    border-radius: 20px;
   }
 
   /* Primary buttons */
   .bg-brand-600 {
-    background-color: var(--nn-sage) !important;
+    background-color: var(--ck-sage) !important;
+    border-radius: 9999px !important;
   }
   .hover\:bg-brand-700:hover {
-    background-color: var(--nn-sage-dark) !important;
+    background-color: var(--ck-sage-dark) !important;
   }
 
-  /* Secondary / ghost feel */
-  .bg-neutral-50:hover,
-  .hover\:bg-neutral-100:hover {
-    background-color: var(--nn-linen) !important;
+  /* Secondary / soft surfaces */
+  .bg-neutral-50, .bg-neutral-100 {
+    background-color: var(--ck-ivory) !important;
   }
+  .bg-neutral-100:hover, .hover\:bg-neutral-100:hover {
+    background-color: var(--ck-mist) !important;
+  }
+  .border-neutral-300 { border-color: var(--ck-mist) !important; }
 
-  /* Icons slightly thinner look */
+  /* Muted eyebrows / labels */
+  .text-neutral-500 { color: var(--ck-muted) !important; }
+  .text-neutral-600 { color: var(--ck-muted) !important; }
+  .text-neutral-700, .text-neutral-800, .text-neutral-900 { color: var(--ck-charcoal) !important; }
+
+  /* Pill toggle-ish */
+  .rounded-full.bg-brand-600 { background-color: var(--ck-sage) !important; }
+
+  /* Icons: thin outline feel */
   .fa-solid, .fa-regular, .fa-brands {
-    opacity: 0.92;
+    opacity: 0.9;
+  }
+}
+
+@layer utilities {
+  .eyebrow {
+    font-size: 11px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--ck-muted);
   }
 }

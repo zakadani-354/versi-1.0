@@ -3956,11 +3956,12 @@
       // ==========================================
       setTargetSection(section) {
         const isRapor = section === 'rapor';
-              this.currentTargetSection = isRapor ? 'rapor' : 'materi';
+        this.currentTargetSection = isRapor ? 'rapor' : 'materi';
 
-              const materiButton = document.getElementById('target-section-materi');
+        const materiButton = document.getElementById('target-section-materi');
         const raporButton = document.getElementById('target-section-rapor');
-              [materiButton, raporButton].forEach((button, index) => {
+        [materiButton, raporButton].forEach((button, index) => {
+          if (!button) return;
           const isActive = index === (isRapor ? 1 : 0);
           button.classList.toggle('bg-brand-600', isActive);
           button.classList.toggle('text-white', isActive);
@@ -3972,8 +3973,10 @@
           else button.removeAttribute('aria-current');
         });
 
-        document.getElementById('tab-materi').classList.toggle('hidden', isRapor);
-        document.getElementById('target-view-rapor').classList.toggle('hidden', !isRapor);
+        const tabMateriEl = document.getElementById('tab-materi');
+        if (tabMateriEl) tabMateriEl.classList.toggle('hidden', isRapor);
+        const raporViewEl = document.getElementById('target-view-rapor');
+        if (raporViewEl) raporViewEl.classList.toggle('hidden', !isRapor);
 
         if (isRapor) {
           this.currentTargetMode = 'rapor';
@@ -4485,31 +4488,33 @@
             <td class="p-3 text-center font-bold">${item.persentase}%</td></tr>`).join('')
           : '<tr><td colspan="5" class="p-6 text-center text-slate-400">Belum ada data kelas.</td></tr>';
 
-        if (this.charts.materiKelas) this.charts.materiKelas.destroy();
+        if (this.charts.materiKelas) { this.charts.materiKelas.destroy(); this.charts.materiKelas = null; }
         const canvas = document.getElementById('chart-materi-per-kelas');
-        this.charts.materiKelas = new Chart(canvas, {
-          type: 'bar',
-          data: {
-            labels: summary.map(item => item.kelas),
-            datasets: [{
-              label: 'Pencapaian Materi',
-              data: summary.map(item => item.persentase),
-              backgroundColor: '#168A62',
-              borderRadius: 6
-            }]
-          },
-          options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            scales: {
-              y: { beginAtZero: true, max: 100, ticks: { callback: value => `${value}%` } }
+        if (canvas) {
+          this.charts.materiKelas = new Chart(canvas, {
+            type: 'bar',
+            data: {
+              labels: summary.map(item => item.kelas),
+              datasets: [{
+                label: 'Pencapaian Materi',
+                data: summary.map(item => item.persentase),
+                backgroundColor: '#168A62',
+                borderRadius: 6
+              }]
             },
-            plugins: {
-              legend: { display: false },
-              tooltip: { callbacks: { label: context => `Pencapaian: ${context.parsed.y}%` } }
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              scales: {
+                y: { beginAtZero: true, max: 100, ticks: { callback: value => `${value}%` } }
+              },
+              plugins: {
+                legend: { display: false },
+                tooltip: { callbacks: { label: context => `Pencapaian: ${context.parsed.y}%` } }
+              }
             }
-          }
-        });
+          });
+        }
 
         // 1. Doughnut Chart: Overall Status Target Achieved vs Not Achieved
         const totalTargets = targetList.length;

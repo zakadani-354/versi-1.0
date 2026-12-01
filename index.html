@@ -2510,6 +2510,7 @@
           'siswa-filter-kelas',
           'target-filter-kelas',
           'rapor-filter-kelas',
+          'materi-dashboard-filter-kelas',
           'modal-jurnal-kelas',
           'modal-siswa-kelas',
           'modal-target-kelas'
@@ -2754,7 +2755,15 @@
       async loadDashboard() {
         const bulan = document.getElementById('dash-filter-bulan').value;
         const tahun = document.getElementById('dash-filter-tahun').value;
-        const kelas = document.getElementById('dash-filter-kelas').value;
+        const kelasEl = document.getElementById('dash-filter-kelas');
+        // Jika role guru, selalu gunakan kelas profil (filter disable, teks ikut berubah)
+        let kelas;
+        if (this.currentUser && this.currentUser.role === 'guru') {
+          kelas = this.currentUser.kelas;
+          if (kelasEl) kelasEl.value = kelas;
+        } else {
+          kelas = kelasEl ? (kelasEl.value || 'ALL') : 'ALL';
+        }
         const kelompok = document.getElementById('dash-filter-kelompok').value;
 
         try {
@@ -4696,7 +4705,15 @@
         },
 
       async loadTargetMateri(forceRefresh = false) {
-        const kelas = document.getElementById('target-filter-kelas').value;
+        const kelasEl = document.getElementById('target-filter-kelas');
+        // Jika role guru, selalu gunakan kelas profil (filter disable, teks ikut berubah)
+        let kelas;
+        if (this.currentUser && this.currentUser.role === 'guru') {
+          kelas = this.currentUser.kelas;
+          if (kelasEl) kelasEl.value = kelas;
+        } else {
+          kelas = kelasEl ? (kelasEl.value || 'ALL') : 'ALL';
+        }
         const kategori = document.getElementById('target-filter-kategori').value;
         const { semester, tahunAjaran } = this.getAcademicParams();
         const cacheKey = JSON.stringify({ kelas, kategori, semester, tahunAjaran });

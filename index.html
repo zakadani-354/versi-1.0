@@ -812,10 +812,8 @@
             <p class="text-xs text-slate-500">Input kehadiran harian dan riwayat absensi kelas</p>
           </div>
 
-          <!-- Pilihan Bulan, Tanggal, Kelas, dan Kelompok -->
+          <!-- Pilihan Tanggal, Kelas, dan Kelompok -->
           <div class="flex flex-wrap items-center gap-2">
-            <input type="month" id="presensi-input-bulan" aria-label="Bulan input presensi" onchange="app.handlePresensiMonthChange()" class="text-xs font-semibold bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 outline-none focus:ring-2 focus:ring-brand-500">
-
             <input type="date" id="presensi-input-tanggal" onchange="app.loadPresensiInput()" class="text-xs font-semibold bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 outline-none focus:ring-2 focus:ring-brand-500">
 
             <select id="presensi-filter-kelas" aria-label="Filter kelas presensi" onchange="app.handlePresensiFilterChange()" class="text-xs font-semibold bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 outline-none focus:ring-2 focus:ring-brand-500">
@@ -2058,8 +2056,12 @@
           <i class="fa-solid fa-xmark"></i>
         </button>
       </div>
-      <label for="presensi-export-month" class="block text-xs font-bold text-slate-600 mb-1.5">Bulan KBM</label>
-      <input type="month" id="presensi-export-month" required class="w-full text-sm font-semibold bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 outline-none focus:ring-2 focus:ring-brand-500">
+      <label for="presensi-export-date" class="block text-xs font-bold text-slate-600 mb-1.5">Tanggal (opsional — export 1 hari saja)</label>
+      <input type="date" id="presensi-export-date" class="w-full text-sm font-semibold bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 outline-none focus:ring-2 focus:ring-brand-500">
+
+      <label for="presensi-export-month" class="block text-xs font-bold text-slate-600 mb-1.5 mt-4">Bulan KBM (export seluruh bulan)</label>
+      <input type="month" id="presensi-export-month" class="w-full text-sm font-semibold bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 outline-none focus:ring-2 focus:ring-brand-500">
+      <p id="presensi-export-hint" class="text-[11px] text-slate-400 font-semibold mt-2">Isi Tanggal ATAU Bulan. Jika Tanggal diisi, Bulan diabaikan.</p>
       <div class="flex gap-2 pt-5">
         <button type="button" onclick="app.closeModal('modal-export-presensi')" class="flex-1 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl text-xs transition">Batal</button>
         <button type="button" onclick="app.exportPresensiXlsx()" class="flex-1 py-2.5 bg-emerald-700 hover:bg-emerald-800 text-white font-bold rounded-xl text-xs shadow-sm transition">
@@ -2278,6 +2280,7 @@
       presensiInputData: [],
       presensiHistoryList: [],
       presensiExportMonth: '',
+      presensiExportDate: '',
       apiCache: new Map(),
       apiRequests: new Map(),
       apiCacheVersion: 0,
@@ -3285,22 +3288,6 @@
         this.loadPresensiInput();
       },
 
-      // Pemilih bulan pada form input presensi: pindahkan tanggal aktif ke bulan terpilih
-      handlePresensiMonthChange() {
-        const bulanInput = document.getElementById('presensi-input-bulan');
-        const tglInput = document.getElementById('presensi-input-tanggal');
-        const bulan = bulanInput ? bulanInput.value : '';
-        if (!bulan || !/^\d{4}-\d{2}$/.test(bulan)) return;
-
-        const today = new Date().toISOString().substring(0, 10);
-        // Jika tanggal aktif masih dalam bulan terpilih, biarkan (hari tetap sama).
-        // Jika pindah bulan: pakai hari ini bila jatuh di bulan itu, kalau tidak pakai tanggal 1.
-        if (!tglInput.value || !tglInput.value.startsWith(bulan)) {
-          tglInput.value = today.startsWith(bulan) ? today : `${bulan}-01`;
-        }
-        this.loadPresensiInput();
-      },
-
       // Penentuan kelas presensi sesuai peran (dipakai mode input & riwayat):
       // - Guru           : SELALU kelas profil (readonly) -> daftar santri & presensinya nyambung
       // - Admin/Koordinator : nilai dropdown filter (termasuk "Semua Kelas")
@@ -3330,9 +3317,6 @@
           tglInput.value = new Date().toISOString().substring(0, 10);
         }
         const tanggal = tglInput.value;
-        // Sinkronkan pemilih bulan dengan tanggal yang sedang aktif
-        const bulanInput = document.getElementById('presensi-input-bulan');
-        if (bulanInput && tanggal) bulanInput.value = tanggal.substring(0, 7);
         const kelas = this.resolvePresensiKelas();
         const kelompok = document.getElementById('presensi-filter-kelompok').value;
 
@@ -3555,36 +3539,54 @@
       openPresensiExportModal() {
         const monthInput = document.getElementById('presensi-export-month');
         if (monthInput) monthInput.value = this.presensiExportMonth;
+        const dateInput = document.getElementById('presensi-export-date');
+        if (dateInput) dateInput.value = this.presensiExportDate || '';
         this.openModal('modal-export-presensi');
       },
 
       async exportPresensiXlsx() {
         const monthInput = document.getElementById('presensi-export-month');
+        const dateInput = document.getElementById('presensi-export-date');
+        const dateValue = dateInput?.value || '';
         const monthValue = monthInput?.value || '';
-        if (!/^\d{4}-\d{2}$/.test(monthValue)) {
+
+        // Pilih periode: Tanggal diisi -> export 1 hari. Kosong -> seluruh bulan.
+        const useDate = /^\d{4}-\d{2}-\d{2}$/.test(dateValue);
+        if (!useDate && !/^\d{4}-\d{2}$/.test(monthValue)) {
+          dateInput?.reportValidity();
           monthInput?.reportValidity();
+          this.showToast('Isi Tanggal atau Bulan terlebih dahulu', 'error');
           return;
         }
-        const [year, month] = monthValue.split('-');
+        const periodValue = useDate ? dateValue : monthValue;
+        const [year, month] = periodValue.split('-');
         const kelas = this.resolvePresensiKelas();
         const kelompok = document.getElementById('presensi-filter-kelompok')?.value || 'ALL';
         const query = `kelas=${encodeURIComponent(kelas)}&kelompok=${encodeURIComponent(kelompok)}`;
         this.presensiExportMonth = monthValue;
+        this.presensiExportDate = useDate ? dateValue : '';
 
         try {
           await this.loadLibrary('xlsx');
+          const periodQuery = useDate
+            ? `${query}&tanggal=${encodeURIComponent(dateValue)}`
+            : `${query}&bulan=${month}&tahun=${year}`;
           const [studentResponse, attendanceResponse] = await Promise.all([
             this.api(`/api/siswa?${query}`),
-            this.api(`/api/presensi?${query}&bulan=${month}&tahun=${year}`)
+            this.api(`/api/presensi?${periodQuery}`)
           ]);
           const students = studentResponse.data || [];
-          const attendance = (attendanceResponse.data || []).filter(record => record.tanggal?.startsWith(monthValue));
+          const attendance = (attendanceResponse.data || []).filter(record =>
+            useDate ? record.tanggal === dateValue : record.tanggal?.startsWith(monthValue)
+          );
           if (!students.length) {
             this.showToast('Tidak ada santri pada filter kelas/kelompok ini', 'error');
             return;
           }
           if (!attendance.length) {
-            this.showToast('Tidak ada data presensi pada bulan dan filter ini', 'error');
+            this.showToast(useDate
+              ? 'Tidak ada data presensi pada tanggal dan filter ini'
+              : 'Tidak ada data presensi pada bulan dan filter ini', 'error');
             return;
           }
 
@@ -3626,7 +3628,10 @@
 
           const dateHeaders = dates.map(date => new Date(`${date}T00:00:00`).toLocaleDateString('id-ID', { day: '2-digit', month: 'short' }));
           const headers = ['Kelompok', 'Kelas', 'Nama', ...dateHeaders, 'Rata-rata H (%)', 'Rata-rata I (%)', 'Rata-rata S (%)', 'Rata-rata A (%)'];
-          const rows = [[`BULAN: ${new Date(`${monthValue}-01T00:00:00`).toLocaleDateString('id-ID', { month: 'long', year: 'numeric' })}`], headers];
+          const periodTitle = useDate
+            ? `TANGGAL: ${new Date(`${dateValue}T00:00:00`).toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}`
+            : `BULAN: ${new Date(`${monthValue}-01T00:00:00`).toLocaleDateString('id-ID', { month: 'long', year: 'numeric' })}`;
+          const rows = [[periodTitle], headers];
           const summaryRows = [];
           const averageColumnStart = 3 + dates.length;
 
@@ -3670,7 +3675,7 @@
 
           const workbook = XLSX.utils.book_new();
           XLSX.utils.book_append_sheet(workbook, worksheet, 'Riwayat Presensi');
-          XLSX.writeFile(workbook, `Riwayat_Presensi_${monthValue}.xlsx`);
+          XLSX.writeFile(workbook, `Riwayat_Presensi_${periodValue}.xlsx`);
           this.closeModal('modal-export-presensi');
           this.showToast('File Excel riwayat presensi berhasil dibuat', 'success');
         } catch (error) {

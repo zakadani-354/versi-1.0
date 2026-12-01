@@ -90,14 +90,17 @@
       body.printing-rapor #rapor-print-formal {
         display: block !important;
       }
-      /* Cetak rapor: buang sisa padding/layout layar agar TIDAK menghasilkan halaman kosong ke-3 */
+      /* Cetak rapor: buang sisa padding/layout layar agar TIDAK menghasilkan halaman kosong ke-3.
+         body & #view-app aslinya flex-col -> pagination Chrome bisa bikin halaman kosong. Paksa block. */
       body.printing-rapor,
       body.printing-rapor #view-app,
       body.printing-rapor main {
+        display: block !important;
         padding: 0 !important;
         margin: 0 !important;
         min-height: 0 !important;
         height: auto !important;
+        overflow: visible !important;
       }
       body.printing-capaian .no-print {
         display: none !important;

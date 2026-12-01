@@ -4209,6 +4209,11 @@
         // Semua santri terpilih -> tampilkan seluruh siswa dalam kelas yang difilter
         const allSiswaSelected = selectedSiswaId === 'ALL';
 
+        // Fungsi escape HTML
+        const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, char => ({
+          '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+        })[char]);
+
         const nameEl = document.getElementById('monthly-student-name');
         const metaEl = document.getElementById('monthly-student-meta');
         const pctEl = document.getElementById('monthly-student-percentage');

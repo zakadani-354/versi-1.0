@@ -1418,17 +1418,15 @@
                 <option value="ALL">Semua Kelas</option>
               </select>
               <label class="text-xs font-bold text-neutral-600">Pilih Santri:</label>
-              <select id="rapor-select-siswa" multiple hidden onchange="app.loadNilaiRapor()"></select>
-              <div id="rapor-siswa-checklist" class="mt-1 max-h-64 overflow-y-auto rounded-xl border border-neutral-300 bg-neutral-50 p-2 space-y-1" role="group" aria-label="Pilih santri cetak rapor"></div>
-              <div class="flex items-center gap-2 mt-2">
-                <button type="button" onclick="app.selectAllRaporSiswa()" class="px-2.5 py-1.5 bg-brand-50 hover:bg-brand-100 text-brand-800 rounded-lg text-[11px] font-bold transition">Pilih Semua</button>
-                <button type="button" onclick="app.clearRaporSiswaSelection()" class="px-2.5 py-1.5 bg-neutral-100 hover:bg-neutral-200 text-neutral-700 rounded-lg text-[11px] font-bold transition">Kosongkan</button>
-              </div>
-              <p class="text-[10px] text-neutral-500 mt-1">Centang satu nama atau beberapa nama lalu Cetak Raport.</p>
+              <select id="rapor-select-siswa" onchange="app.loadNilaiRapor()" class="text-xs font-bold bg-neutral-50 border border-neutral-300 rounded-xl px-3 py-2 outline-none focus:ring-2 focus:ring-brand-500"></select>
             </div>
             <button onclick="app.printRapor()" class="px-3.5 py-2 bg-neutral-800 hover:bg-neutral-900 text-white rounded-xl text-xs font-bold flex items-center gap-1.5 shadow-sm transition active:scale-95">
               <i class="fa-solid fa-print"></i>
               <span>Cetak Raport</span>
+            </button>
+            <button onclick="app.printRaporAll()" class="px-3.5 py-2 bg-brand-600 hover:bg-brand-700 text-white rounded-xl text-xs font-bold flex items-center gap-1.5 shadow-sm transition active:scale-95">
+              <i class="fa-solid fa-file-pdf"></i>
+              <span>Simpan PDF untuk semua nama sekaligus</span>
             </button>
             <button onclick="app.saveAllNilaiRapor()" class="px-3.5 py-2 bg-brand-600 hover:bg-brand-700 text-white rounded-xl text-xs font-bold flex items-center gap-1.5 shadow-sm transition active:scale-95">
               <i class="fa-solid fa-floppy-disk"></i>
@@ -5837,9 +5835,29 @@
         return map[grade] || map.D;
       },
 
-      // Cetak rapor: pilih 1 nama atau beberapa nama sekaligus
+      // Cetak rapor per nama
       async printRapor() {
-        const selectedIds = this.getSelectedRaporIds();
+        const select = document.getElementById('rapor-select-siswa');
+        const siswaId = select?.value;
+        if (!siswaId) {
+          this.showToast('Pilih santri untuk dicetak', 'error');
+          return;
+        }
+        await this.printRaporForIds([siswaId]);
+      },
+
+      // Simpan PDF untuk semua nama sekaligus (semua santri di kelas/filter aktif)
+      async printRaporAll() {
+        const select = document.getElementById('rapor-select-siswa');
+        const selectedIds = Array.from(select?.options || []).map(o => o.value).filter(Boolean);
+        if (selectedIds.length === 0) {
+          this.showToast('Tidak ada santri untuk dicetak', 'error');
+          return;
+        }
+        await this.printRaporForIds(selectedIds);
+      },
+
+      async printRaporForIds(selectedIds) {
         if (selectedIds.length === 0) {
           this.showToast('Pilih minimal satu santri untuk dicetak', 'error');
           return;

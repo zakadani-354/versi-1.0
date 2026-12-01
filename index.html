@@ -523,6 +523,11 @@
             <div id="user-badge-name" class="text-xs font-bold text-slate-800 leading-tight">Nama Guru</div>
             <div id="user-badge-role" class="text-[10px] font-semibold text-brand-600 uppercase">Role / Kelas</div>
           </div>
+          <!-- Badge mobile: tampil di layar kecil -->
+          <div class="text-right sm:hidden max-w-[9rem]">
+            <div id="user-badge-name-mobile" class="text-[11px] font-bold text-slate-800 leading-tight truncate">Nama Guru</div>
+            <div id="user-badge-role-mobile" class="text-[9px] font-semibold text-brand-600 uppercase truncate">Role / Kelas</div>
+          </div>
           <button onclick="app.handleLogout()" title="Keluar / Logout" class="w-9 h-9 flex items-center justify-center text-slate-500 hover:text-red-600 hover:bg-red-50 rounded-xl transition">
             <i class="fa-solid fa-arrow-right-from-bracket"></i>
           </button>
@@ -2487,20 +2492,27 @@
         if (!this.currentUser) return;
         const nameEl = document.getElementById('user-badge-name');
         const roleEl = document.getElementById('user-badge-role');
+        const nameMobile = document.getElementById('user-badge-name-mobile');
+        const roleMobile = document.getElementById('user-badge-role-mobile');
 
         if (nameEl) nameEl.textContent = this.currentUser.nama || this.currentUser.username;
-        if (roleEl) {
+        if (nameMobile) nameMobile.textContent = this.currentUser.nama || this.currentUser.username;
+
+        const applyRole = (el) => {
+          if (!el) return;
           if (this.currentUser.role === 'admin') {
-            roleEl.textContent = 'Super Admin TPQ';
-            roleEl.className = 'text-[10px] font-bold text-amber-600 uppercase';
+            el.textContent = 'Super Admin TPQ';
+            el.className = el.id.includes('mobile') ? 'text-[9px] font-bold text-amber-600 uppercase truncate' : 'text-[10px] font-bold text-amber-600 uppercase';
           } else if (this.currentUser.role === 'koordinator') {
-            roleEl.textContent = 'Koordinator Guru';
-            roleEl.className = 'text-[10px] font-bold text-indigo-600 uppercase';
+            el.textContent = 'Koordinator Guru';
+            el.className = el.id.includes('mobile') ? 'text-[9px] font-bold text-indigo-600 uppercase truncate' : 'text-[10px] font-bold text-indigo-600 uppercase';
           } else {
-            roleEl.textContent = `Guru ${this.currentUser.kelas || ''}`;
-            roleEl.className = 'text-[10px] font-bold text-brand-600 uppercase';
+            el.textContent = `Guru ${this.currentUser.kelas || ''}`;
+            el.className = el.id.includes('mobile') ? 'text-[9px] font-bold text-brand-600 uppercase truncate' : 'text-[10px] font-bold text-brand-600 uppercase';
           }
-        }
+        };
+        applyRole(roleEl);
+        applyRole(roleMobile);
 
         // Kunci atau tampilkan menu Guru (Khusus Admin)
         this.applyRoleMenuVisibility();

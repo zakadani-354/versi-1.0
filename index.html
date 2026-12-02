@@ -2353,7 +2353,9 @@
       async init() {
         this.applyStoredTheme();
         this.populateSelectOptions();
-        this.loadMeta();
+        // Jangan panggil /api/meta sebelum sesi valid: endpoint ini butuh auth.
+        // Permintaan 401 yang terlambat bisa memanggil handleLogout() setelah
+        // showApp() dan membuat halaman login muncul lagi di atas aplikasi.
         if (this.token) {
           const valid = await this.verifyUser();
           if (valid) {
@@ -2380,6 +2382,10 @@
         }
 
         const request = (async () => {
+          // Simpan token yang dipakai request ini. Jika token sudah berganti
+          // (mis. user login saat request lama masih berjalan), 401 dari request
+          // lama tidak boleh meng logout sesi yang baru.
+          const requestToken = this.token;
           const headers = { 'Content-Type': 'application/json' };
           if (this.token) headers['Authorization'] = `Bearer ${this.token}`;
 
@@ -2406,7 +2412,7 @@
             }
 
             if (!res.ok && res.status === 401) {
-              this.handleLogout();
+              if (this.token === requestToken) this.handleLogout();
               throw new Error(json.message || 'Sesi telah berakhir');
             }
             if (!res.ok) {
@@ -2681,6 +2687,9 @@
       },
 
       showLogin() {
+        // Jangan pernah menampilkan login lagi jika sesi valid sudah aktif.
+        // handleLogout() sudah mengosongkan token/user sebelum memanggil ini.
+        if (this.token && this.currentUser) return;
         const viewLogin = document.getElementById('view-login');
         const viewApp = document.getElementById('view-app');
         if (viewLogin) {
@@ -2711,6 +2720,8 @@
           viewApp.style.setProperty('display', 'flex', 'important');
         }
         window.scrollTo(0, 0);
+        // Metadata baru dimuat setelah sesi valid, bukan di init() sebelum login.
+        this.loadMeta();
         const hashTab = window.location.hash.match(/^#\/([a-z-]+)$/)?.[1];
         const savedTab = restoreLastTab ? sessionStorage.getItem('tpq_active_tab') : null;
         const requestedTab = hashTab || savedTab;

@@ -4265,9 +4265,9 @@
           siswaSelect.innerHTML = '<option value="ALL">Semua Santri</option>' + filteredSiswa.map(s => `
             <option value="${escapeHtml(s.id)}" ${currentSiswa === String(s.id) ? 'selected' : ''}>${escapeHtml(s.nama)}</option>
           `).join('');
-          // Jika santri sebelumnya tidak ada dalam filter baru, reset pilihan
-          if (currentSiswa && !filteredSiswa.some(s => String(s.id) === currentSiswa)) {
-            siswaSelect.value = '';
+          // Jika santri sebelumnya tidak ada dalam filter baru, reset pilihan ke Semua Santri
+          if (currentSiswa && currentSiswa !== 'ALL' && !filteredSiswa.some(s => String(s.id) === currentSiswa)) {
+            siswaSelect.value = 'ALL';
           }
         }
 
@@ -4458,7 +4458,7 @@
           // --- Mode: Santri Tertentu ---
           const siswa = data.siswaList.find(s => String(s.id) === selectedSiswaId);
           if (!siswa) {
-            if (nameEl) nameEl.textContent = 'Pilih Santri';
+            if (nameEl) nameEl.textContent = 'Semua Santri';
             if (metaEl) metaEl.textContent = 'KELAS : - | KELOMPOK : -';
             if (pctEl) pctEl.textContent = '0%';
             if (progEl) progEl.textContent = 'Pencapaian Bulan ini';

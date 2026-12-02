@@ -2685,9 +2685,12 @@
         const viewApp = document.getElementById('view-app');
         if (viewLogin) {
           viewLogin.classList.remove('hidden');
-          viewLogin.style.display = '';
+          viewLogin.style.setProperty('display', '', 'important');
         }
-        if (viewApp) viewApp.classList.add('hidden');
+        if (viewApp) {
+          viewApp.classList.add('hidden');
+          viewApp.style.setProperty('display', 'none', 'important');
+        }
         document.body.classList.add('login-page');
         // Pastikan menu berbasis role ikut disembunyikan (mis. menu Guru)
         this.applyRoleMenuVisibility();
@@ -2696,13 +2699,18 @@
       showApp(restoreLastTab = false) {
         const viewLogin = document.getElementById('view-login');
         const viewApp = document.getElementById('view-app');
-        // Pastikan halaman login benar-benar tertutup dan tidak menutupi aplikasi
+        // Lepas class login-page dulu agar CSS !important #view-app tidak tetap menyembunyikan aplikasi
+        document.body.classList.remove('login-page');
+        // Pastikan halaman login benar-benar tertutup dan tidak menutupi aplikasi di atas layar
         if (viewLogin) {
           viewLogin.classList.add('hidden');
-          viewLogin.style.display = 'none';
+          viewLogin.style.setProperty('display', 'none', 'important');
         }
-        if (viewApp) viewApp.classList.remove('hidden');
-        document.body.classList.remove('login-page');
+        if (viewApp) {
+          viewApp.classList.remove('hidden');
+          viewApp.style.setProperty('display', 'flex', 'important');
+        }
+        window.scrollTo(0, 0);
         const hashTab = window.location.hash.match(/^#\/([a-z-]+)$/)?.[1];
         const savedTab = restoreLastTab ? sessionStorage.getItem('tpq_active_tab') : null;
         const requestedTab = hashTab || savedTab;

@@ -660,7 +660,7 @@
 
           <!-- Capaian Target Materi % -->
           <div class="bg-white p-4 sm:p-5 rounded-2xl shadow-sm border border-neutral-300 flex items-center gap-3">
-            <div class="w-12 h-12 rounded-2xl bg-brand-100 text-brand-600 flex items-center justify-center text-xl shrink-0">
+            <div class="w-12 h-12 rounded-2xl bg-brand-50 text-brand-600 flex items-center justify-center text-xl shrink-0">
               <i class="fa-solid fa-fw fa-bullseye"></i>
             </div>
             <div>
@@ -1170,7 +1170,7 @@
               </div>
             </div>
             <div class="rounded-2xl border border-neutral-300 bg-white p-4 text-neutral-800 shadow-sm">
-              <h4 id="monthly-student-name" class="text-base font-bold text-neutral-800">Pilih Santri</h4>
+              <h4 id="monthly-student-name" class="text-base font-bold text-neutral-800">Semua Santri</h4>
               <p id="monthly-student-meta" class="text-xs font-semibold text-neutral-600 mt-0.5">KELAS : - | KELOMPOK : -</p>
               <div class="mt-3 pt-3 border-t border-neutral-300 flex items-baseline gap-2 flex-wrap">
                 <span id="monthly-student-percentage" class="text-3xl font-black text-brand-600">0%</span>
@@ -4413,7 +4413,7 @@
           const pct = totalTarget > 0 ? Math.round((totalTuntas / totalTarget) * 100) : 0;
 
           // Tampilkan ringkasan kelas di area nama/meta
-          if (nameEl) nameEl.textContent = 'KELAS : ' + (selectedKelas || 'Semua Kelas');
+          if (nameEl) nameEl.textContent = 'Semua Santri';
           if (metaEl) metaEl.textContent = 'KELAS : ' + (selectedKelas || 'Semua Kelas') + ' | KELOMPOK : -';
           if (pctEl) pctEl.textContent = pct + '%';
           if (progEl) progEl.textContent = 'Pencapaian Bulan ini';
@@ -4449,7 +4449,7 @@
               input.addEventListener('change', function() { app.updateBulananAchievementList(); });
             });
             app.updateBulananAchievementList();
-            if (nameEl) nameEl.textContent = 'KELAS : ' + (selectedKelas || 'Semua Kelas');
+            if (nameEl) nameEl.textContent = 'Semua Santri';
             if (metaEl) metaEl.textContent = 'KELAS : ' + (selectedKelas || 'Semua Kelas') + ' | KELOMPOK : -';
             if (pctEl) pctEl.textContent = pct + '%';
             if (progEl) progEl.textContent = 'Pencapaian Bulan ini';
@@ -5254,7 +5254,7 @@
             <span class="w-5 h-5 rounded bg-brand-600 text-white flex items-center justify-center shrink-0"><i class="fa-solid fa-check text-[10px]"></i></span>
             <div class="min-w-0 flex-1">
               <span class="block text-xs font-bold text-neutral-800">${item.judul}</span>
-              <span class="block text-[10px] font-semibold uppercase text-neutral-500">${item.kategori}</span>
+              <span class="inline-block px-1.5 py-0.5 rounded bg-neutral-100 text-[10px] font-bold uppercase text-neutral-800">${item.kategori}</span>
             </div>
           </div>
         `).join('') : '<p class="py-5 text-center text-xs text-neutral-500">Belum ada materi yang tuntas.</p>';
@@ -5266,7 +5266,7 @@
           targetData.filter(item => item.status !== 'Tuntas' && item.status !== 'Sedang Proses').length
         ];
         const statusLabels = ['Materi Tuntas', 'Sedang Proses', 'Belum Tuntas'];
-        const statusColors = ['#287A52', '#C28A2C', '#B95C55'];
+        const statusColors = ['#234B54', '#C5B9A5', '#B84A39'];
         const pieValueLabels = {
           id: 'capaianPieValueLabels',
           afterDraw: chartInstance => {
@@ -5279,7 +5279,7 @@
               const position = arc.getCenterPoint();
               const percent = Math.round((value / totalCount) * 100);
               context.save();
-              context.fillStyle = '#17392F';
+              context.fillStyle = '#24292A';
               context.font = 'bold 12px sans-serif';
               context.textAlign = 'center';
               context.textBaseline = 'middle';
@@ -5297,7 +5297,7 @@
               data: statusCounts,
               backgroundColor: statusColors,
               hoverBackgroundColor: statusColors,
-              borderColor: '#ffffff',
+              borderColor: '#F6F3ED',
               borderWidth: 3,
               borderRadius: 6,
               spacing: 2,
@@ -5313,7 +5313,7 @@
                 display: true,
                 position: 'bottom',
                 labels: {
-                  color: '#29443B',
+                  color: '#24292A',
                   usePointStyle: true,
                   pointStyle: 'circle',
                   boxWidth: 12,
@@ -5347,7 +5347,7 @@
                 data: statusCounts,
                 backgroundColor: statusColors,
                 hoverBackgroundColor: statusColors,
-                borderColor: '#ffffff',
+                borderColor: '#F6F3ED',
                 borderWidth: 2,
                 borderRadius: 4,
                 spacing: 1
@@ -5359,7 +5359,7 @@
               animation: false,
               cutout: '58%',
               plugins: {
-                legend: { display: true, position: 'bottom', labels: { boxWidth: 10, font: { size: 9 } } },
+                legend: { display: true, position: 'bottom', labels: { color: '#24292A', boxWidth: 10, font: { size: 9 } } },
                 tooltip: { enabled: false }
               }
             },

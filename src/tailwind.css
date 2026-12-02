@@ -186,6 +186,16 @@
   html.dark body:not(.login-page) .text-neutral-700 { color: var(--nn-text) !important; }
   html.dark body:not(.login-page) .text-neutral-500,
   html.dark body:not(.login-page) .text-neutral-600 { color: var(--nn-muted) !important; }
+  /* All fonts stay readable on dark surfaces */
+  html.dark body:not(.login-page) .text-neutral-300 { color: var(--nn-muted) !important; }
+  html.dark body:not(.login-page) .text-neutral-400 { color: var(--nn-muted) !important; }
+  html.dark body:not(.login-page) .text-brand-600, html.dark body:not(.login-page) .text-brand-700 { color: var(--nn-accent) !important; }
+  html.dark body:not(.login-page) .text-brand-800, html.dark body:not(.login-page) .text-brand-900, html.dark body:not(.login-page) .text-brand-100 { color: var(--nn-text) !important; }
+  html.dark body:not(.login-page) .text-gold-600, html.dark body:not(.login-page) .text-gold-500 { color: var(--nn-muted) !important; }
+  html.dark body:not(.login-page) .text-emerald-600, html.dark body:not(.login-page) .text-emerald-700, html.dark body:not(.login-page) .text-emerald-800, html.dark body:not(.login-page) .text-emerald-900, html.dark body:not(.login-page) .text-emerald-950 { color: var(--nn-accent) !important; }
+  html.dark body:not(.login-page) .text-blue-600, html.dark body:not(.login-page) .text-blue-800, html.dark body:not(.login-page) .text-indigo-600, html.dark body:not(.login-page) .text-indigo-700, html.dark body:not(.login-page) .text-purple-600, html.dark body:not(.login-page) .text-amber-600, html.dark body:not(.login-page) .text-amber-800 { color: var(--nn-accent) !important; }
+  html.dark body:not(.login-page) .text-red-500, html.dark body:not(.login-page) .text-red-600, html.dark body:not(.login-page) .text-red-700, html.dark body:not(.login-page) .text-red-800 { color: #F4A3A3 !important; }
+  html.dark body:not(.login-page) .bg-gold-400, html.dark body:not(.login-page) .bg-amber-100, html.dark body:not(.login-page) .bg-emerald-100, html.dark body:not(.login-page) .bg-emerald-200 { background-color: var(--nn-inset) !important; }
   html.dark body:not(.login-page) * { border-color: var(--nn-border-light) !important; }
   html.dark body:not(.login-page) ::placeholder { color: var(--nn-muted) !important; }
   /* Login dark */

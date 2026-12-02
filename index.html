@@ -38,6 +38,11 @@
     body.login-page #view-app {
       display: none !important;
     }
+    /* Safety net: begitu body tidak lagi berstatus login-page, halaman login
+       tidak boleh menempati ruang di atas aplikasi, walaupun toggle class JS gagal. */
+    body:not(.login-page) #view-login {
+      display: none !important;
+    }
     .font-arabic {
       font-family: 'Amiri', serif;
     }

@@ -2681,17 +2681,28 @@
       },
 
       showLogin() {
+        const viewLogin = document.getElementById('view-login');
+        const viewApp = document.getElementById('view-app');
+        if (viewLogin) {
+          viewLogin.classList.remove('hidden');
+          viewLogin.style.display = '';
+        }
+        if (viewApp) viewApp.classList.add('hidden');
         document.body.classList.add('login-page');
-        document.getElementById('view-login').classList.remove('hidden');
-        document.getElementById('view-app').classList.add('hidden');
         // Pastikan menu berbasis role ikut disembunyikan (mis. menu Guru)
         this.applyRoleMenuVisibility();
       },
 
       showApp(restoreLastTab = false) {
+        const viewLogin = document.getElementById('view-login');
+        const viewApp = document.getElementById('view-app');
+        // Pastikan halaman login benar-benar tertutup dan tidak menutupi aplikasi
+        if (viewLogin) {
+          viewLogin.classList.add('hidden');
+          viewLogin.style.display = 'none';
+        }
+        if (viewApp) viewApp.classList.remove('hidden');
         document.body.classList.remove('login-page');
-        document.getElementById('view-login').classList.add('hidden');
-        document.getElementById('view-app').classList.remove('hidden');
         const hashTab = window.location.hash.match(/^#\/([a-z-]+)$/)?.[1];
         const savedTab = restoreLastTab ? sessionStorage.getItem('tpq_active_tab') : null;
         const requestedTab = hashTab || savedTab;

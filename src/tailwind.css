@@ -151,3 +151,46 @@
   .inset { box-shadow: var(--nn-shadow-inset); background-color: var(--nn-inset); border-radius: 8px; }
   .eyebrow { font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--nn-muted); }
 }
+
+/* Dark mode (toggle via html.dark) */
+@layer components {
+  html.dark {
+    --nn-canvas: #1B1F1E;
+    --nn-raised: #24292A;
+    --nn-inset: #171A19;
+    --nn-accent: #8FAF9F;
+    --nn-accent-hover: #A7C5B6;
+    --nn-accent-pressed: #6E8C7E;
+    --nn-text: #EFECE6;
+    --nn-muted: #B8B2A8;
+    --nn-disabled: #3A3F3D;
+    --nn-disabled-text: #7A766E;
+    --nn-border-light: rgba(255, 255, 255, 0.10);
+    --nn-shadow-raised: 0 8px 24px rgba(0, 0, 0, 0.35);
+    --nn-shadow-inset: inset 2px 2px 6px rgba(0, 0, 0, 0.45), inset -2px -2px 6px rgba(255, 255, 255, 0.06);
+  }
+  html.dark body { color: var(--nn-text) !important; }
+  html.dark body:not(.login-page) { background-color: var(--nn-canvas) !important; }
+  html.dark body:not(.login-page) .bg-white,
+  html.dark body:not(.login-page) .bg-neutral-50,
+  html.dark body:not(.login-page) .bg-neutral-100,
+  html.dark body:not(.login-page) header.no-print,
+  html.dark body:not(.login-page) #bottom-nav { background-color: var(--nn-raised) !important; }
+  html.dark body:not(.login-page) .bg-neutral-200 { background-color: var(--nn-inset) !important; }
+  html.dark body:not(.login-page) .bg-brand-50 { background-color: var(--nn-inset) !important; }
+  html.dark body:not(.login-page) input:not([type="checkbox"]):not([type="radio"]),
+  html.dark body:not(.login-page) select,
+  html.dark body:not(.login-page) textarea { background-color: var(--nn-inset) !important; color: var(--nn-text) !important; }
+  html.dark body:not(.login-page) .text-neutral-800,
+  html.dark body:not(.login-page) .text-neutral-900,
+  html.dark body:not(.login-page) .text-neutral-700 { color: var(--nn-text) !important; }
+  html.dark body:not(.login-page) .text-neutral-500,
+  html.dark body:not(.login-page) .text-neutral-600 { color: var(--nn-muted) !important; }
+  html.dark body:not(.login-page) * { border-color: var(--nn-border-light) !important; }
+  html.dark body:not(.login-page) ::placeholder { color: var(--nn-muted) !important; }
+  /* Login dark */
+  html.dark #view-login { background-color: #1B1F1E !important; color: #EFECE6; }
+  html.dark #view-login input { background-color: #24292A !important; color: #EFECE6 !important; border-color: rgba(255,255,255,0.12) !important; }
+  html.dark #view-login h1, html.dark #view-login h3 { color: #EFECE6 !important; }
+  html.dark #view-login p { color: #B8B2A8 !important; }
+}
